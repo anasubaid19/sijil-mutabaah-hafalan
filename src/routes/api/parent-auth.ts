@@ -1,27 +1,8 @@
-import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
+import { signParentSession, verifyParentSession } from "@/lib/auth/parent-session";
 import { db } from "@/lib/db";
 import { siswa } from "@/lib/db/schema";
-
-const SECRET =
-	process.env.BETTER_AUTH_SECRET || "sijil-parent-session-fallback";
-
-function sign(data: string): string {
-	const sig = crypto.createHmac("sha256", SECRET).update(data).digest("hex");
-	return `${Buffer.from(data).toString("base64")}.${sig}`;
-}
-
-function verify(signed: string): string | null {
-	const [dataB64, sig] = signed.split(".");
-	if (!dataB64 || !sig) return null;
-	const expected = crypto
-		.createHmac("sha256", SECRET)
-		.update(Buffer.from(dataB64, "base64").toString())
-		.digest("hex");
-	if (sig !== expected) return null;
-	return Buffer.from(dataB64, "base64").toString();
-}
 
 export const Route = createFileRoute("/api/parent-auth")({
 	server: {
@@ -51,7 +32,7 @@ export const Route = createFileRoute("/api/parent-auth")({
 						);
 					}
 
-					const token = sign(
+					const token = signParentSession(
 						JSON.stringify({
 							siswaId: row.id,
 							nama: row.nama,
@@ -87,7 +68,7 @@ export const Route = createFileRoute("/api/parent-auth")({
 							{ status: 401 },
 						);
 
-					const payload = verify(match[1]);
+					const payload = verifyParentSession(match[1]);
 					if (!payload)
 						return Response.json({ error: "Invalid session" }, { status: 401 });
 

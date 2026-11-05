@@ -278,15 +278,19 @@ function LaporanPage() {
 			: null,
 	].filter((reason): reason is string => Boolean(reason));
 
-	const statusLabel =
-		attentionReasons.length > 0
+	// No students means nothing to evaluate — don't claim "Dalam Jalur" on zero data.
+	const hasData = siswaList.length > 0;
+	const statusLabel = !hasData
+		? "Belum ada data"
+		: attentionReasons.length > 0
 			? "Perlu Perhatian"
 			: avgProgress >= 80
 			? "Target Terlampaui"
 			: "Dalam Jalur";
 
-	const statusColor =
-		attentionReasons.length > 0
+	const statusColor = !hasData
+		? "border-border bg-muted text-muted-foreground"
+		: attentionReasons.length > 0
 			? "border-system-orange/30 bg-system-orange/10 text-system-orange"
 			: "border-system-green/30 bg-system-green/10 text-system-green";
 

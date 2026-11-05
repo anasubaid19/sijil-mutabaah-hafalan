@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
 import { presensi, setoran, siswa } from "@/lib/db/schema";
 import { isMigrationMode, migrationBlockedResponse } from "@/lib/migration";
-import { SURAH_DATA, juzLabel } from "@/lib/surah-data";
+import { juzLabel, validateSetoranRange } from "@/lib/surah-data";
 
 export const Route = createFileRoute("/api/setoran")({
 	server: {
@@ -30,11 +30,13 @@ export const Route = createFileRoute("/api/setoran")({
 
 					if (siswaIds.length === 0) return Response.json([]);
 
-					const conditions = [inArray(setoran.siswaId, siswaIds)];
-					if (siswaId) {
-						conditions.length = 0;
-						conditions.push(eq(setoran.siswaId, siswaId));
-					}
+					// Always keep the ownership filter: a siswaId outside this musyrif's list must not leak data.
+					if (siswaId && !siswaIds.includes(siswaId)) return Response.json([]);
+					const conditions = [
+						siswaId
+							? eq(setoran.siswaId, siswaId)
+							: inArray(setoran.siswaId, siswaIds),
+					];
 					if (tanggalAwal) conditions.push(gte(setoran.tanggal, tanggalAwal));
 					if (tanggalAkhir) conditions.push(lte(setoran.tanggal, tanggalAkhir));
 
@@ -78,29 +80,15 @@ export const Route = createFileRoute("/api/setoran")({
 						return Response.json({ error: "Forbidden" }, { status: 403 });
 
 					const lintas = body.lintas === true;
-					const surahData = SURAH_DATA.find((s) => s.number === body.surah);
-					if (surahData) {
-						if (body.ayatAwal > surahData.ayatCount) {
-							return Response.json(
-								{
-									error: `Ayat awal melebihi jumlah ayat ${surahData.name} (${surahData.ayatCount} ayat)`,
-								},
-								{ status: 400 },
-							);
-						}
-						// for lintas, validate ayatAkhir against end surah
-						const endSurahData = lintas
-							? SURAH_DATA.find((s) => s.number === body.surahAkhir)
-							: surahData;
-						if (endSurahData && body.ayatAkhir > endSurahData.ayatCount) {
-							return Response.json(
-								{
-									error: `Ayat akhir melebihi jumlah ayat ${endSurahData.name} (${endSurahData.ayatCount} ayat)`,
-								},
-								{ status: 400 },
-							);
-						}
-					}
+					const rangeError = validateSetoranRange({
+						surah: body.surah,
+						ayatAwal: body.ayatAwal,
+						ayatAkhir: body.ayatAkhir,
+						surahAkhir: body.surahAkhir,
+						lintas,
+					});
+					if (rangeError)
+						return Response.json({ error: rangeError }, { status: 400 });
 
 					// auto-compute juz from surah/ayat range unless client sends one
 					let juz = body.juz;
@@ -195,28 +183,15 @@ export const Route = createFileRoute("/api/setoran")({
 						return Response.json({ error: "Forbidden" }, { status: 403 });
 
 					const lintas = body.lintas === true;
-					const surahData = SURAH_DATA.find((s) => s.number === body.surah);
-					if (surahData) {
-						if (body.ayatAwal > surahData.ayatCount) {
-							return Response.json(
-								{
-									error: `Ayat awal melebihi jumlah ayat ${surahData.name} (${surahData.ayatCount} ayat)`,
-								},
-								{ status: 400 },
-							);
-						}
-						const endSurahData = lintas
-							? SURAH_DATA.find((s) => s.number === body.surahAkhir)
-							: surahData;
-						if (endSurahData && body.ayatAkhir > endSurahData.ayatCount) {
-							return Response.json(
-								{
-									error: `Ayat akhir melebihi jumlah ayat ${endSurahData.name} (${endSurahData.ayatCount} ayat)`,
-								},
-								{ status: 400 },
-							);
-						}
-					}
+					const rangeError = validateSetoranRange({
+						surah: body.surah,
+						ayatAwal: body.ayatAwal,
+						ayatAkhir: body.ayatAkhir,
+						surahAkhir: body.surahAkhir,
+						lintas,
+					});
+					if (rangeError)
+						return Response.json({ error: rangeError }, { status: 400 });
 
 					// auto-compute juz from surah/ayat range unless client sends one
 					let juz = body.juz;

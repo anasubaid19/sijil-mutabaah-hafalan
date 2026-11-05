@@ -1,28 +1,14 @@
-import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
+import { verifyParentSession } from "@/lib/auth/parent-session";
 import { db } from "@/lib/db";
 import { presensi, setoran, siswa, userProfile } from "@/lib/db/schema";
-
-const SECRET =
-	process.env.BETTER_AUTH_SECRET || "sijil-parent-session-fallback";
-
-function verify(signed: string): string | null {
-	const [dataB64, sig] = signed.split(".");
-	if (!dataB64 || !sig) return null;
-	const expected = crypto
-		.createHmac("sha256", SECRET)
-		.update(Buffer.from(dataB64, "base64").toString())
-		.digest("hex");
-	if (sig !== expected) return null;
-	return Buffer.from(dataB64, "base64").toString();
-}
 
 function getParentSession(request: Request): { siswaId: string } | null {
 	const cookie = request.headers.get("cookie") || "";
 	const match = cookie.match(/parent_session=([^;]+)/);
 	if (!match) return null;
-	const payload = verify(match[1]);
+	const payload = verifyParentSession(match[1]);
 	if (!payload) return null;
 	const data = JSON.parse(payload);
 	if (Date.now() > data.exp) return null;

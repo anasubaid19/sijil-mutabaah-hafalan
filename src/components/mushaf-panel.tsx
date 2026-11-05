@@ -1,17 +1,14 @@
-import { Search02Icon } from "@hugeicons/core-free-icons";
+import {
+	ArrowLeft01Icon,
+	ArrowRight01Icon,
+	Cancel01Icon,
+	MinusSignIcon,
+	PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { SURAH_DATA } from "@/lib/surah-data";
-
-interface VerseMeta {
-	verse_key: string;
-	chapter_id: number;
-	verse_number: number;
-	juz: number;
-	page: number;
-}
 
 interface MushafPanelProps {
 	open: boolean;
@@ -28,22 +25,59 @@ interface MushafPanelProps {
 	initialAyat?: number;
 }
 
-const TOTAL_PAGES = 604;
-const SVG_BASE = "https://api.islamic.app/v1/mushaf/page";
-const VERSE_BASE = "https://api.islamic.app/v1/verses/by_page";
-
-function surahNumberToName(n: number): string {
-	const s = SURAH_DATA.find((s) => s.number === n);
-	return s?.name ?? `Surah ${n}`;
+interface AyahRef {
+	surah: number;
+	ayat: number;
 }
 
-function parseAyahKey(key: string): { surah: number; ayat: number } | null {
-	const parts = key.split(":");
-	if (parts.length !== 2) return null;
-	const surah = Number(parts[0]);
-	const ayat = Number(parts[1]);
+const TOTAL_PAGES = 604;
+const SVG_BASE = "https://api.islamic.app/v1/mushaf/page";
+const ZOOM_MIN = 60;
+const ZOOM_MAX = 200;
+const ZOOM_STEP = 20;
+const SWIPE_MIN_PX = 60;
+
+// First page of each juz in the 604-page Madinah mushaf.
+const JUZ_START_PAGES = [
+	1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322,
+	342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+];
+
+function clampPage(p: number): number {
+	return Math.min(TOTAL_PAGES, Math.max(1, p));
+}
+
+function juzForPage(page: number): number {
+	let juz = 1;
+	JUZ_START_PAGES.forEach((start, i) => {
+		if (start <= page) juz = i + 1;
+	});
+	return juz;
+}
+
+function surahNamesForPage(page: number): string {
+	const names = SURAH_DATA.filter(
+		(s) => s.pageStart <= page && s.pageEnd >= page,
+	).map((s) => s.name);
+	return names.join(", ");
+}
+
+function surahNumberToName(n: number): string {
+	return SURAH_DATA.find((s) => s.number === n)?.name ?? `Surah ${n}`;
+}
+
+function parseAyahKey(key: string): AyahRef | null {
+	const [surah, ayat] = key.split(":").map(Number);
 	if (!surah || !ayat) return null;
 	return { surah, ayat };
+}
+
+function ayahOrder(a: AyahRef): number {
+	return a.surah * 1000 + a.ayat;
+}
+
+function svgUrl(page: number): string {
+	return `${SVG_BASE}/${page}.svg?font=uthmani&theme=light&width=720`;
 }
 
 export function MushafPanel({
@@ -53,27 +87,25 @@ export function MushafPanel({
 	mode,
 }: MushafPanelProps) {
 	const [page, setPage] = useState(1);
+	const [pageDraft, setPageDraft] = useState("1");
 	const [svgHtml, setSvgHtml] = useState<string | null>(null);
-	const [verses, setVerses] = useState<VerseMeta[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [retryToken, setRetryToken] = useState(0);
 	const [startKey, setStartKey] = useState<string | null>(null);
 	const [endKey, setEndKey] = useState<string | null>(null);
-	const [pageInput, setPageInput] = useState("");
-	const [searchQuery, setSearchQuery] = useState("");
-	const [searchResults, setSearchResults] = useState<
-		{ number: number; name: string }[]
-	>([]);
-	const [showSearch, setShowSearch] = useState(false);
 	const [zoom, setZoom] = useState(100);
-	const [surahJump, setSurahJump] = useState("");
-	const [juzJump, setJuzJump] = useState("");
-	const svgContainerRef = useRef<HTMLDivElement>(null);
-	const cachedContainerRef = useRef<HTMLDivElement>(null);
-	const pageCacheRef = useRef<Map<number, string>>(new Map());
-	const [_cacheVersion, setCacheVersion] = useState(0);
+	const pageRef = useRef<HTMLDivElement>(null);
+	const cacheRef = useRef<Map<number, string>>(new Map());
+	const touchRef = useRef<{ x: number; y: number } | null>(null);
+	const isInput = mode === "input";
 
-	// Clear selection only when panel opens
+	const goTo = useCallback((p: number) => setPage(clampPage(p)), []);
+
+	useEffect(() => {
+		setPageDraft(String(page));
+	}, [page]);
+
 	useEffect(() => {
 		if (open) {
 			setStartKey(null);
@@ -81,50 +113,48 @@ export function MushafPanel({
 		}
 	}, [open]);
 
-	// Fetch SVG + verse metadata (page change only)
+	// Load current page, then warm the cache for both neighbours so flipping feels instant.
 	useEffect(() => {
 		if (!open) return;
 		let cancelled = false;
-		setLoading(true);
-		setError(null);
+		const cache = cacheRef.current;
 
-		// Check cache first
-		const cached = pageCacheRef.current.get(page);
-		if (cached) {
-			setSvgHtml(cached);
-			setLoading(false);
-			// Still fetch verse metadata
-			fetch(`${VERSE_BASE}/${page}`)
-				.then((r) => r.json())
-				.then((j) => {
-					if (!cancelled) setVerses(j.data?.verses ?? []);
+		const prefetch = (p: number) => {
+			if (p < 1 || p > TOTAL_PAGES || cache.has(p)) return;
+			fetch(svgUrl(p))
+				.then((r) => (r.ok ? r.text() : null))
+				.then((svg) => {
+					if (svg) cache.set(p, svg);
 				})
 				.catch(() => {});
-			return () => {
-				cancelled = true;
-			};
+		};
+
+		const cached = cache.get(page);
+		if (cached) {
+			setSvgHtml(cached);
+			setError(null);
+			setLoading(false);
+			prefetch(page + 1);
+			prefetch(page - 1);
+			return;
 		}
 
-		Promise.all([
-			fetch(`${SVG_BASE}/${page}.svg?font=uthmani&theme=light&width=720`).then(
-				(r) => {
-					if (!r.ok) throw new Error("SVG fetch failed");
-					return r.text();
-				},
-			),
-			fetch(`${VERSE_BASE}/${page}`)
-				.then((r) => r.json())
-				.then((j) => j.data?.verses ?? []),
-		])
-			.then(([svg, v]) => {
+		setLoading(true);
+		setError(null);
+		fetch(svgUrl(page))
+			.then((r) => {
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
+				return r.text();
+			})
+			.then((svg) => {
+				cache.set(page, svg);
 				if (cancelled) return;
-				pageCacheRef.current.set(page, svg);
-				setCacheVersion((v) => v + 1);
 				setSvgHtml(svg);
-				setVerses(v);
+				prefetch(page + 1);
+				prefetch(page - 1);
 			})
 			.catch(() => {
-				if (!cancelled) setError("Gagal memuat halaman");
+				if (!cancelled) setError(`Halaman ${page} gagal dimuat.`);
 			})
 			.finally(() => {
 				if (!cancelled) setLoading(false);
@@ -133,249 +163,224 @@ export function MushafPanel({
 		return () => {
 			cancelled = true;
 		};
-	}, [open, page]);
+	}, [open, page, retryToken]);
 
-	// Highlight selected ayat in SVG DOM (current + cached pages)
-	// ponytail: svgHtml dependency needed — effect queries DOM after SVG renders
+	// Paint the selection onto the SVG. Styling lives in styles.css (.mushaf-page).
 	useEffect(() => {
-		void svgHtml; // biome false positive — svgHtml triggers re-render of DOM we query
-		if (!startKey) return;
+		const root = pageRef.current;
+		if (!root || !svgHtml) return;
+		const start = startKey ? parseAyahKey(startKey) : null;
+		const end = endKey ? parseAyahKey(endKey) : null;
+		const lo = start && end ? Math.min(ayahOrder(start), ayahOrder(end)) : null;
+		const hi = start && end ? Math.max(ayahOrder(start), ayahOrder(end)) : null;
 
-		// Parse range once
-		const sParsed = parseAyahKey(startKey);
-		const eParsed = endKey ? parseAyahKey(endKey) : null;
-		if (!sParsed) return;
-
-		const sNum = sParsed.surah * 1000 + sParsed.ayat;
-		const eNum = eParsed ? eParsed.surah * 1000 + eParsed.ayat : null;
-		const minNum = eNum !== null ? Math.min(sNum, eNum) : null;
-		const maxNum = eNum !== null ? Math.max(sNum, eNum) : null;
-
-		// Highlight tspans in a container
-		const highlightIn = (root: HTMLElement) => {
-			for (const tspan of root.querySelectorAll<SVGTSpanElement>(
-				"tspan[data-ayah]",
-			)) {
-				const key = tspan.getAttribute("data-ayah");
-				if (!key) continue;
-				const parsed = parseAyahKey(key);
-				if (!parsed) continue;
-				const num = parsed.surah * 1000 + parsed.ayat;
-
-				const inRange =
-					minNum !== null && maxNum !== null
-						? num >= minNum && num <= maxNum
-						: num === sNum;
-
-				if (inRange) {
-					tspan.setAttribute("data-ayah-highlight", "range");
-					tspan.style.fill = "#2563eb";
-					tspan.style.opacity = "0.85";
-				} else {
-					tspan.removeAttribute("data-ayah-highlight");
-					tspan.style.removeProperty("fill");
-					tspan.style.removeProperty("opacity");
-				}
-			}
-		};
-
-		// Current page
-		if (svgContainerRef.current) highlightIn(svgContainerRef.current);
-
-		// Cached pages (hidden)
-		if (cachedContainerRef.current) highlightIn(cachedContainerRef.current);
+		for (const tspan of root.querySelectorAll("tspan[data-ayah]")) {
+			const ref = parseAyahKey(tspan.getAttribute("data-ayah") ?? "");
+			const n = ref ? ayahOrder(ref) : -1;
+			const selected =
+				lo !== null && hi !== null
+					? n >= lo && n <= hi
+					: start !== null && n === ayahOrder(start);
+			if (selected) tspan.setAttribute("data-ayah-selected", "");
+			else tspan.removeAttribute("data-ayah-selected");
+		}
 	}, [startKey, endKey, svgHtml]);
 
-	// Event delegation for ayah clicks on SVG
-	const handleSvgClick = useCallback(
-		(e: React.MouseEvent<HTMLDivElement>) => {
-			if (mode !== "input") return;
-			const target = e.target as HTMLElement;
-			const tspan = target.closest<SVGTSpanElement>("tspan[data-ayah]");
-			if (!tspan) return;
+	// One ayah can span several tspans/lines — hover lights up all of them together.
+	const setHover = useCallback((key: string | null) => {
+		const root = pageRef.current;
+		if (!root) return;
+		for (const el of root.querySelectorAll("[data-ayah-hover]")) {
+			el.removeAttribute("data-ayah-hover");
+		}
+		if (!key) return;
+		for (const el of root.querySelectorAll(
+			`tspan[data-ayah="${CSS.escape(key)}"]`,
+		)) {
+			el.setAttribute("data-ayah-hover", "");
+		}
+	}, []);
 
-			const key = tspan.getAttribute("data-ayah");
-			if (!key) return;
+	const ayahKeyFromEvent = (e: React.SyntheticEvent): string | null => {
+		const tspan = (e.target as Element).closest?.("tspan[data-ayah]");
+		return tspan?.getAttribute("data-ayah") ?? null;
+	};
 
-			if (!startKey || (startKey && endKey)) {
-				// First click or reset
-				setStartKey(key);
-				setEndKey(null);
-			} else {
-				// Second click
-				if (key === startKey) return;
-				setEndKey(key);
-			}
-		},
-		[startKey, endKey, mode],
-	);
+	const handlePageClick = (e: React.MouseEvent) => {
+		if (!isInput) return;
+		const key = ayahKeyFromEvent(e);
+		if (!key) return;
+		if (!startKey || endKey) {
+			setStartKey(key);
+			setEndKey(null);
+		} else if (key === startKey) {
+			setStartKey(null);
+		} else {
+			setEndKey(key);
+		}
+	};
 
-	const selectionSummary = useMemo(() => {
-		if (!startKey || !endKey) return null;
-		const sParsed = parseAyahKey(startKey);
-		const eParsed = parseAyahKey(endKey);
-		if (!sParsed || !eParsed) return null;
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		// Mushaf reads right-to-left: the next page sits to the left.
+		if (e.key === "ArrowLeft") goTo(page + 1);
+		else if (e.key === "ArrowRight") goTo(page - 1);
+		else if (e.key === "Escape") onClose();
+	};
 
-		const sNum = sParsed.surah * 1000 + sParsed.ayat;
-		const eNum = eParsed.surah * 1000 + eParsed.ayat;
-		const first = sNum <= eNum ? sParsed : eParsed;
-		const last = sNum <= eNum ? eParsed : sParsed;
+	const handleTouchStart = (e: React.TouchEvent) => {
+		const t = e.touches[0];
+		touchRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+	};
 
+	const handleTouchEnd = (e: React.TouchEvent) => {
+		const start = touchRef.current;
+		const t = e.changedTouches[0];
+		touchRef.current = null;
+		if (!start || !t || zoom > 100) return;
+		const dx = t.clientX - start.x;
+		const dy = t.clientY - start.y;
+		if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+		goTo(dx > 0 ? page + 1 : page - 1);
+	};
+
+	const commitPageDraft = () => {
+		const p = Number(pageDraft);
+		if (Number.isInteger(p) && p >= 1 && p <= TOTAL_PAGES) goTo(p);
+		else setPageDraft(String(page));
+	};
+
+	const selection = useMemo(() => {
+		const a = startKey ? parseAyahKey(startKey) : null;
+		const b = endKey ? parseAyahKey(endKey) : null;
+		if (!a || !b) return null;
+		const [first, last] = ayahOrder(a) <= ayahOrder(b) ? [a, b] : [b, a];
+		const sameSurah = first.surah === last.surah;
+		const label = sameSurah
+			? `${surahNumberToName(first.surah)} ${first.ayat}–${last.ayat}`
+			: `${surahNumberToName(first.surah)} ${first.ayat} – ${surahNumberToName(last.surah)} ${last.ayat}`;
 		return {
-			surah: surahNumberToName(first.surah),
-			surahNumber: first.surah,
-			endSurahNumber: last.surah,
-			ayatAwal: first.ayat,
-			ayatAkhir: last.ayat,
-			sameSurah: first.surah === last.surah,
+			first,
+			last,
+			sameSurah,
+			label,
+			count: sameSurah ? last.ayat - first.ayat + 1 : null,
 		};
 	}, [startKey, endKey]);
 
-	const handleUse = useCallback(() => {
-		if (!selectionSummary) return;
-		const endSurah = selectionSummary.sameSurah
+	const startLabel = useMemo(() => {
+		const a = startKey ? parseAyahKey(startKey) : null;
+		return a ? `${surahNumberToName(a.surah)} ${a.ayat}` : null;
+	}, [startKey]);
+
+	const handleUse = () => {
+		if (!selection) return;
+		const endSurah = selection.sameSurah
 			? undefined
-			: surahNumberToName(selectionSummary.endSurahNumber);
-		console.log("[mushaf] handleUse", {
-			surah: surahNumberToName(selectionSummary.surahNumber),
-			ayatAwal: selectionSummary.ayatAwal,
-			ayatAkhir: selectionSummary.ayatAkhir,
-			endSurah,
-			endAyat: endSurah ? selectionSummary.ayatAkhir : undefined,
-			sameSurah: selectionSummary.sameSurah,
-			startKey,
-			endKey,
-		});
+			: surahNumberToName(selection.last.surah);
 		onSelect(
-			surahNumberToName(selectionSummary.surahNumber),
-			selectionSummary.ayatAwal,
-			selectionSummary.ayatAkhir,
+			surahNumberToName(selection.first.surah),
+			selection.first.ayat,
+			selection.last.ayat,
 			endSurah,
-			endSurah ? selectionSummary.ayatAkhir : undefined,
+			endSurah ? selection.last.ayat : undefined,
 		);
-	}, [selectionSummary, onSelect, startKey, endKey]);
+	};
 
-	const jumpToSurah = useCallback((surahNumber: number) => {
-		const s = SURAH_DATA.find((s) => s.number === surahNumber);
-		if (!s) return;
-		setPage(s.pageStart);
-		setShowSearch(false);
-		setSearchQuery("");
-	}, []);
-
-	const handleSearch = useCallback((q: string) => {
-		setSearchQuery(q);
-		if (q.length < 2) {
-			setSearchResults([]);
-			return;
-		}
-		const lower = q.toLowerCase();
-		const results: { number: number; name: string }[] = [];
-		for (const s of SURAH_DATA) {
-			if (
-				s.name.toLowerCase().includes(lower) ||
-				s.name.includes(q) ||
-				String(s.number) === q
-			) {
-				results.push({ number: s.number, name: s.name });
-				if (results.length >= 5) break;
-			}
-		}
-		setSearchResults(results);
-	}, []);
-
-	const handlePageJump = useCallback(() => {
-		const p = Number(pageInput);
-		if (p >= 1 && p <= TOTAL_PAGES) {
-			setPage(p);
-			setPageInput("");
-		}
-	}, [pageInput]);
+	const clearSelection = () => {
+		setStartKey(null);
+		setEndKey(null);
+	};
 
 	if (!open) return null;
 
-	// Get top surah from first verse on page
-	const topSurah =
-		verses.length > 0 ? surahNumberToName(verses[0].chapter_id) : "";
-	const topJuz = verses.length > 0 ? verses[0].juz : 0;
+	const juz = juzForPage(page);
+	const surahNames = surahNamesForPage(page);
+	const iconBtn =
+		"inline-flex size-9 shrink-0 items-center justify-center rounded-[0.625rem] text-foreground transition-colors hover:bg-accent active:scale-95 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
+	const selectCls =
+		"h-8 min-w-0 rounded-[0.5rem] border border-border bg-background px-2 text-[0.8125rem] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
 
 	return (
-		<div className="flex flex-col border rounded-xl overflow-hidden bg-card shadow-sm mt-3">
-			{/* Header */}
-			<div className="flex items-center gap-2 px-3 py-2 border-b bg-muted/50">
+		<section
+			aria-label="Mushaf Al-Quran"
+			className="mt-3 flex flex-col overflow-hidden rounded-[1rem] border bg-card"
+		>
+			{/* Page header: next is on the left, as in a printed mushaf */}
+			<header className="flex items-center gap-1 border-b px-2 py-2">
 				<button
 					type="button"
-					onClick={() => setPage((p) => Math.max(1, p - 1))}
-					disabled={page <= 1}
-					className="text-xs font-medium px-2 py-1 rounded bg-background border hover:bg-accent disabled:opacity-40"
-				>
-					← Prev
-				</button>
-
-				<div className="flex-1 flex items-center justify-center gap-2">
-					<span className="text-sm text-muted-foreground whitespace-nowrap">
-						Halaman
-					</span>
-					<span className="text-sm font-semibold tabular-nums">{page}</span>
-					<span className="text-sm text-muted-foreground">/ {TOTAL_PAGES}</span>
-				</div>
-
-				<button
-					type="button"
-					onClick={() => setPage((p) => Math.min(TOTAL_PAGES, p + 1))}
+					onClick={() => goTo(page + 1)}
 					disabled={page >= TOTAL_PAGES}
-					className="text-xs font-medium px-2 py-1 rounded bg-background border hover:bg-accent disabled:opacity-40"
+					className={iconBtn}
+					aria-label="Halaman berikutnya"
+					title="Halaman berikutnya (←)"
 				>
-					Next →
+					<HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
 				</button>
 
-				<div className="flex items-center gap-1 ml-2">
-					<input
-						type="number"
-						min={1}
-						max={TOTAL_PAGES}
-						value={pageInput}
-						onChange={(e) => setPageInput(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handlePageJump();
-						}}
-						placeholder="#"
-						className="w-14 text-base text-center border rounded px-1 py-1 bg-background md:text-sm"
-					/>
-					<button
-						type="button"
-						onClick={handlePageJump}
-						className="text-xs px-1.5 py-0.5 rounded bg-background border hover:bg-accent"
-					>
-						Go
-					</button>
+				<div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
+					<span className="max-w-full truncate text-[0.9375rem] font-semibold">
+						{surahNames || " "}
+					</span>
+					<span className="flex items-center gap-1 text-[0.75rem] text-muted-foreground tabular-nums">
+						Juz {juz} · Hal.
+						<input
+							type="text"
+							inputMode="numeric"
+							aria-label={`Nomor halaman, 1 sampai ${TOTAL_PAGES}`}
+							value={pageDraft}
+							onChange={(e) => setPageDraft(e.target.value.replace(/\D/g, ""))}
+							onFocus={(e) => e.target.select()}
+							onBlur={commitPageDraft}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") e.currentTarget.blur();
+								if (e.key === "Escape") {
+									setPageDraft(String(page));
+									e.currentTarget.blur();
+								}
+							}}
+							className="w-[3.25ch] rounded-[0.375rem] bg-transparent text-center font-semibold text-foreground underline decoration-dotted decoration-muted-foreground/60 underline-offset-2 hover:bg-accent focus:bg-background focus:no-underline focus:outline-none focus:ring-2 focus:ring-primary/40"
+						/>
+						/ {TOTAL_PAGES}
+					</span>
 				</div>
 
 				<button
 					type="button"
-					onClick={() => setShowSearch(!showSearch)}
-					className="ml-1 p-1 rounded hover:bg-accent"
-					title="Cari Surah"
+					onClick={() => goTo(page - 1)}
+					disabled={page <= 1}
+					className={iconBtn}
+					aria-label="Halaman sebelumnya"
+					title="Halaman sebelumnya (→)"
 				>
-					<HugeiconsIcon icon={Search02Icon} className="w-3.5 h-3.5" />
+					<HugeiconsIcon icon={ArrowRight01Icon} className="size-5" />
 				</button>
-			</div>
 
-			{/* Toolbar row 2: Surah/Juz nav + Zoom */}
-			<div className="flex items-center gap-1.5 px-3 py-1.5 border-b bg-muted/30">
-				<select
-					value={surahJump}
-					onChange={(e) => {
-						const n = Number(e.target.value);
-						if (n) {
-							const s = SURAH_DATA.find((x) => x.number === n);
-							if (s) setPage(s.pageStart);
-						}
-						setSurahJump("");
-					}}
-					className="flex-1 h-7 rounded border bg-background px-1.5 text-xs"
+				<span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
+
+				<button
+					type="button"
+					onClick={onClose}
+					className={iconBtn}
+					aria-label="Tutup mushaf"
+					title="Tutup (Esc)"
 				>
-					<option value="">Surah...</option>
+					<HugeiconsIcon icon={Cancel01Icon} className="size-4.5" />
+				</button>
+			</header>
+
+			{/* Jump + zoom */}
+			<div className="flex items-center gap-1.5 border-b bg-muted/40 px-2 py-1.5">
+				<select
+					aria-label="Lompat ke surah"
+					value=""
+					onChange={(e) => {
+						const s = SURAH_DATA.find((x) => x.number === Number(e.target.value));
+						if (s) goTo(s.pageStart);
+					}}
+					className={`${selectCls} flex-1`}
+				>
+					<option value="">Lompat ke surah…</option>
 					{SURAH_DATA.map((s) => (
 						<option key={s.number} value={s.number}>
 							{s.number}. {s.name}
@@ -383,210 +388,146 @@ export function MushafPanel({
 					))}
 				</select>
 				<select
-					value={juzJump}
-					onChange={(e) => {
-						const n = Number(e.target.value);
-						if (n) {
-							const vs =
-								verses.length > 0
-									? verses
-									: [{ juz: n, page: (n - 1) * 20 + 1 }];
-							const first = vs.find((v) => v.juz >= n) ?? vs[0];
-							if (first) setPage(first.page);
-						}
-						setJuzJump("");
-					}}
-					className="w-20 h-7 rounded border bg-background px-1.5 text-xs"
+					aria-label="Lompat ke juz"
+					value={juz}
+					onChange={(e) => goTo(JUZ_START_PAGES[Number(e.target.value) - 1] ?? 1)}
+					className={`${selectCls} w-[5.5rem]`}
 				>
-					<option value="">Juz...</option>
-					{Array.from({ length: 30 }, (_, i) => i + 1).map((j) => (
-						<option key={j} value={j}>
-							Juz {j}
+					{JUZ_START_PAGES.map((_, i) => (
+						<option key={i + 1} value={i + 1}>
+							Juz {i + 1}
 						</option>
 					))}
 				</select>
-				<div className="flex items-center gap-0.5 ml-auto">
+				<div
+					className="flex items-center rounded-[0.5rem] border border-border bg-background"
+					role="group"
+					aria-label="Ukuran teks"
+				>
 					<button
 						type="button"
-						onClick={() => setZoom((z) => Math.max(50, z - 15))}
-						className="px-1.5 py-0.5 text-xs rounded bg-background border hover:bg-accent"
+						onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))}
+						disabled={zoom <= ZOOM_MIN}
+						className="inline-flex size-8 items-center justify-center rounded-l-[0.5rem] hover:bg-accent disabled:opacity-30"
+						aria-label="Perkecil"
 					>
-						−
+						<HugeiconsIcon icon={MinusSignIcon} className="size-3.5" />
 					</button>
-					<span className="text-[0.6rem] text-muted-foreground w-8 text-center tabular-nums">
-						{zoom}%
-					</span>
 					<button
 						type="button"
-						onClick={() => setZoom((z) => Math.min(200, z + 15))}
-						className="px-1.5 py-0.5 text-xs rounded bg-background border hover:bg-accent"
+						onClick={() => setZoom(100)}
+						className="h-8 w-11 text-[0.75rem] tabular-nums text-muted-foreground hover:text-foreground"
+						title="Kembalikan ke 100%"
 					>
-						+
+						{zoom}%
+					</button>
+					<button
+						type="button"
+						onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))}
+						disabled={zoom >= ZOOM_MAX}
+						className="inline-flex size-8 items-center justify-center rounded-r-[0.5rem] hover:bg-accent disabled:opacity-30"
+						aria-label="Perbesar"
+					>
+						<HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
 					</button>
 				</div>
 			</div>
 
-			{/* Surah search dropdown */}
-			{showSearch && (
-				<div className="px-3 py-2 border-b bg-muted/30">
-					<div className="relative">
-						<Input
-							value={searchQuery}
-							onChange={(e) => handleSearch(e.target.value)}
-							placeholder="Ketik nama surah atau nomor..."
-							className="h-8 text-sm pr-7"
-							autoFocus
-						/>
-						<HugeiconsIcon
-							icon={Search02Icon}
-							className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground"
-						/>
-					</div>
-					{searchResults.length > 0 && (
-						<div className="mt-1 flex flex-col gap-0.5">
-							{searchResults.map((r) => (
-								<button
-									key={r.number}
-									type="button"
-									onClick={() => jumpToSurah(r.number)}
-									className="text-left text-sm px-2 py-1 rounded hover:bg-accent"
-								>
-									{r.number}. {r.name}
-								</button>
-							))}
-						</div>
-					)}
-				</div>
-			)}
-
-			{/* Top surah banner */}
-			{topSurah && (
-				<div className="px-3 py-1.5 border-b bg-muted/20 flex items-center gap-2">
-					<span className="text-xs text-muted-foreground">{topSurah}</span>
-					<span className="text-xs text-muted-foreground">· Juz {topJuz}</span>
-				</div>
-			)}
-
-			{/* SVG Mushaf — interactive via event delegation on tspan[data-ayah] */}
+			{/* Page */}
 			<div
-				ref={svgContainerRef}
-				onClick={handleSvgClick}
-				onKeyDown={(e) => {
-					if (e.key === "ArrowRight")
-						setPage((p) => Math.min(TOTAL_PAGES, p + 1));
-					else if (e.key === "ArrowLeft") setPage((p) => Math.max(1, p - 1));
-					else if (e.key === "Escape") onClose();
-					else if (e.key === "Enter" || e.key === " ")
-						handleSvgClick(e as unknown as React.MouseEvent<HTMLDivElement>);
-				}}
 				role="region"
-				aria-label="Teks Al-Quran"
+				aria-label={`Halaman ${page}${isInput ? ". Ketuk ayat untuk memilih." : ""}`}
+				aria-busy={loading}
 				tabIndex={0}
-				className={`px-3 py-3 overflow-auto ${mode === "input" ? "cursor-pointer" : ""}`}
-				style={{ maxHeight: `${(zoom / 100) * 70}vh` }}
+				onKeyDown={handleKeyDown}
+				onTouchStart={handleTouchStart}
+				onTouchEnd={handleTouchEnd}
+				className="relative max-h-[70vh] overflow-auto bg-[#faf7f0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/25"
 			>
-				{loading && (
-					<div className="text-center text-sm text-muted-foreground py-6">
-						Memuat halaman {page}...
+				{error ? (
+					<div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
+						<p className="text-[0.9375rem] text-[#1c1208]">{error}</p>
+						<p className="text-[0.8125rem] text-[#6b5f4b]">
+							Periksa koneksi internet, lalu coba lagi.
+						</p>
+						<Button size="sm" onClick={() => setRetryToken((t) => t + 1)}>
+							Coba lagi
+						</Button>
 					</div>
-				)}
-				{error && (
-					<div className="text-center text-sm text-destructive py-6">
-						{error}
+				) : !svgHtml ? (
+					<div className="flex aspect-square items-center justify-center text-[0.8125rem] text-[#6b5f4b]">
+						Memuat halaman {page}…
 					</div>
-				)}
-				{!loading && !error && svgHtml && (
+				) : (
 					<div
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: islamic.app SVGs are safe, rendered server-side
+						ref={pageRef}
+						onClick={handlePageClick}
+						onMouseOver={(e) => isInput && setHover(ayahKeyFromEvent(e))}
+						onMouseLeave={() => setHover(null)}
+						data-interactive={isInput || undefined}
+						// biome-ignore lint/security/noDangerouslySetInnerHtml: SVG comes from api.islamic.app, rendered server-side
 						dangerouslySetInnerHTML={{ __html: svgHtml }}
-						className="flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
+						style={{ width: `${zoom}%` }}
+						className={`mushaf-page mx-auto transition-opacity duration-150 ${loading ? "opacity-40" : ""}`}
 					/>
 				)}
 			</div>
 
-			{/* Hidden container for cached pages (highlights applied here) */}
-			<div className="hidden" ref={cachedContainerRef}>
-				{Array.from(pageCacheRef.current.entries())
-					.filter(([pg]) => pg !== page)
-					.map(([pg, html]) => (
-						<div
-							key={pg}
-							data-page={pg}
-							// biome-ignore lint/security/noDangerouslySetInnerHtml: islamic.app SVGs are safe
-							dangerouslySetInnerHTML={{ __html: html }}
-						/>
-					))}
-			</div>
-
-			{/* Floating indicator when selection exists but user is on a different page */}
-			{mode === "input" && startKey && !endKey && (
-				<div className="px-3 py-2 border-t bg-system-blue dark:bg-system-blue/30 flex items-center justify-between">
-					<span className="text-sm text-system-blue">
-						Ayat dipilih: {(() => {
-							const p = parseAyahKey(startKey);
-							return p ? `${surahNumberToName(p.surah)} ${p.ayat}` : startKey;
-						})()} — tap ayat terakhir
-					</span>
-					<Button
-						size="sm"
-						variant="ghost"
-						onClick={() => {
-							setStartKey(null);
-							setEndKey(null);
-						}}
-						className="text-xs h-6"
-					>
-						Batal
-					</Button>
-				</div>
-			)}
-
-			{/* Selection info + actions */}
-			{mode === "input" && (
-				<div className="px-3 py-2 border-t bg-muted/50 flex items-center justify-between">
-					<div className="text-sm text-muted-foreground">
-						{selectionSummary ? (
-							<span>
-								Terpilih:{" "}
-								<span className="font-medium text-foreground">
-									{selectionSummary.surah} {selectionSummary.ayatAwal}–
-									{selectionSummary.ayatAkhir}
-								</span>
-							</span>
-						) : startKey ? (
-							<span className="text-xs">Tap ayat terakhir</span>
+			{/* Selection flow (input mode only) */}
+			{isInput && (
+				<footer
+					className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-3 py-2.5"
+					aria-live="polite"
+				>
+					<div className="w-full min-w-0 sm:w-auto sm:flex-1">
+						{selection ? (
+							<>
+								<p className="truncate text-[0.9375rem] font-semibold">
+									{selection.label}
+								</p>
+								<p className="text-[0.75rem] text-muted-foreground">
+									{selection.count !== null
+										? `${selection.count} ayat dipilih`
+										: "Lintas surah"}
+								</p>
+							</>
+						) : startLabel ? (
+							<>
+								<p className="truncate text-[0.9375rem] font-semibold">
+									Mulai dari {startLabel}
+								</p>
+								<p className="text-[0.75rem] text-muted-foreground">
+									Ketuk ayat terakhir — boleh di halaman lain
+								</p>
+							</>
 						) : (
-							<span className="text-xs">Tap ayat pertama</span>
+							<>
+								<p className="text-[0.9375rem] font-medium">
+									Ketuk ayat pertama
+								</p>
+								<p className="text-[0.75rem] text-muted-foreground">
+									Lalu ketuk ayat terakhir untuk menandai rentang setoran
+								</p>
+							</>
 						)}
 					</div>
-					<div className="flex gap-2">
+					<div className="flex w-full shrink-0 gap-2 sm:w-auto">
+						{startKey && (
+							<Button size="sm" variant="ghost" onClick={clearSelection}>
+								Ulangi
+							</Button>
+						)}
 						<Button
 							size="sm"
-							variant="ghost"
-							onClick={() => {
-								setStartKey(null);
-								setEndKey(null);
-							}}
-							disabled={!startKey}
+							onClick={handleUse}
+							disabled={!selection}
+							className="flex-1 sm:flex-none"
 						>
-							Reset
-						</Button>
-						<Button size="sm" onClick={handleUse} disabled={!selectionSummary}>
-							✓ Gunakan
-						</Button>
-						<Button size="sm" variant="outline" onClick={onClose}>
-							Tutup
+							Gunakan rentang ini
 						</Button>
 					</div>
-				</div>
+				</footer>
 			)}
-			{mode === "read" && (
-				<div className="px-3 py-2 border-t bg-muted/50 flex justify-end">
-					<Button size="sm" variant="outline" onClick={onClose}>
-						Tutup
-					</Button>
-				</div>
-			)}
-		</div>
+		</section>
 	);
 }

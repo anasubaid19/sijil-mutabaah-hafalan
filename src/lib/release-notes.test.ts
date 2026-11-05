@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	RELEASES,
 	type ReleaseNote,
+	releasesForAccount,
 	selectUnseenRelease,
 } from "./release-notes";
 
@@ -91,4 +92,22 @@ test("selectUnseenRelease: falls back to the newest release for an unknown id", 
 
 test("selectUnseenRelease: quiet when there is no release yet", () => {
 	expect(selectUnseenRelease([], null)).toBeNull();
+});
+
+test("hides releases published before the account existed", () => {
+	expect(releasesForAccount(FIXTURE, "2026-11-05T14:18:08.839Z")).toEqual([]);
+	expect(
+		releasesForAccount(FIXTURE, "2026-10-21T08:00:00.000Z").map((r) => r.id),
+	).toEqual(["v3"]);
+});
+
+test("keeps a release published on the day the account was created", () => {
+	expect(
+		releasesForAccount(FIXTURE, "2026-10-25T23:00:00.000Z").map((r) => r.id),
+	).toEqual(["v3"]);
+});
+
+test("keeps every release when the account creation date is unknown", () => {
+	expect(releasesForAccount(FIXTURE, undefined)).toEqual(FIXTURE);
+	expect(releasesForAccount(FIXTURE, "not a date")).toEqual(FIXTURE);
 });

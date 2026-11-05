@@ -61,6 +61,21 @@ export interface UnseenRelease {
 }
 
 /**
+ * Rilis yang terbit sebelum akun dibuat tidak relevan bagi pemilik akun itu
+ * (mis. catatan migrasi data lama), jadi tidak perlu ditampilkan.
+ */
+export function releasesForAccount(
+	releases: ReleaseNote[],
+	accountCreatedAt: string | Date | undefined,
+): ReleaseNote[] {
+	const created = accountCreatedAt ? new Date(accountCreatedAt).getTime() : Number.NaN;
+	if (Number.isNaN(created)) return releases;
+	return releases.filter(
+		(release) => created <= Date.parse(`${release.date}T23:59:59.999Z`),
+	);
+}
+
+/**
  * Poin perubahan yang belum dilihat pengguna di browser ini.
  *
  * `lastSeenId` adalah id rilis terakhir yang sudah ditutup. Pengguna baru (belum

@@ -3,7 +3,6 @@ import {
 	BookOpen01Icon,
 	CalendarCheck,
 	Clock,
-	Group,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -31,9 +30,10 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { GettingStarted } from "@/components/getting-started";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { calcProgress, getSurahName } from "@/lib/progress";
-import { localDateString } from "@/lib/utils";
+import { cn, localDateString } from "@/lib/utils";
 
 interface Siswa {
 	id: string;
@@ -103,6 +103,8 @@ export const Route = createFileRoute("/_authed/dashboard")({
 	component: DashboardPage,
 });
 
+const QUEUE_LIMIT = 6;
+
 function todayStr() {
 	return localDateString();
 }
@@ -117,6 +119,7 @@ function DashboardPage() {
 	const [chartType, setChartType] = useState<"bar" | "line">("bar");
 	const [chartRange, setChartRange] = useState<"week" | "month">("week");
 	const [resetOpen, setResetOpen] = useState(false);
+	const [showAllQueue, setShowAllQueue] = useState(false);
 	const [announce, setAnnounce] = useState("");
 	const [isMobile, setIsMobile] = useState(
 		typeof window !== "undefined" && window.innerWidth < 768,
@@ -170,6 +173,27 @@ function DashboardPage() {
 	);
 	const sudahSetor = todaySubmissionStudentIds.size;
 	const belumSetor = siswaList.length - sudahSetor;
+
+	const hasStudents = siswaList.length > 0;
+	const showGettingStarted = !hasStudents || setoranList.length === 0;
+
+	// Who still needs to recite today: present/unmarked students first, absent ones last.
+	const lastSetoranBySiswa = new Map<string, Setoran>();
+	for (const r of setoranList) {
+		const prev = lastSetoranBySiswa.get(r.siswaId);
+		if (!prev || r.tanggal > prev.tanggal) lastSetoranBySiswa.set(r.siswaId, r);
+	}
+	const setorQueue = siswaList
+		.filter((s) => !todaySubmissionStudentIds.has(s.id))
+		.map((s) => {
+			const status = todayPresensiMap.get(s.id)?.status;
+			return {
+				siswa: s,
+				last: lastSetoranBySiswa.get(s.id),
+				absence: status && status !== "Hadir" ? status : null,
+			};
+		})
+		.sort((a, b) => Number(Boolean(a.absence)) - Number(Boolean(b.absence)));
 
 	const weeklyData = getWeeklyData(setoranList);
 	const monthlyData = getMonthlyData(setoranList);
@@ -306,65 +330,62 @@ function DashboardPage() {
 				onSelect={() => {}}
 			/>
 
-			{/* Stats Cards */}
-			<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-				<StatCard
-					icon={Group}
-					label="Kehadiran"
-					value={`${hadirCount}/${siswaList.length}`}
-					color="text-system-green"
-					sub={`${siswaList.length > 0 ? Math.round((hadirCount / siswaList.length) * 100) : 0}% tingkat kehadiran`}
+			{showGettingStarted && (
+				<GettingStarted
+					hasStudents={hasStudents}
+					hasAttendanceToday={presensiList.length > 0}
+					hasSetoran={setoranList.length > 0}
 				/>
-				<StatCard
-					icon={CalendarCheck}
-					label="Hadir Hari Ini"
-					value={hadirCount}
-					color="text-system-blue"
-					sub={`dari ${siswaList.length} siswa`}
-					action="presensi"
-				/>
-				<StatCard
-					icon={BookOpen}
-					label="Sudah Setor"
-					value={sudahSetor}
-					color="text-primary"
-					sub="hari ini"
-					action="sudah-setor"
-				/>
-				<StatCard
-					icon={Clock}
-					label="Belum Setor"
-					value={belumSetor}
-					color="text-system-orange"
-					sub="perlu tindak lanjut"
-					action="belum-setor"
-				/>
-			</div>
+			)}
 
-			{view && (
+			{hasStudents && (
+				<div className="grid grid-cols-3 gap-2 sm:gap-3">
+					<StatCard
+						icon={CalendarCheck}
+						label="Hadir hari ini"
+						value={`${hadirCount}/${siswaList.length}`}
+						color="text-system-green"
+						sub={`${Math.round((hadirCount / siswaList.length) * 100)}% kehadiran`}
+						action="presensi"
+					/>
+					<StatCard
+						icon={BookOpen}
+						label="Sudah setor"
+						value={sudahSetor}
+						color="text-primary"
+						sub="hari ini"
+						action="sudah-setor"
+					/>
+					<StatCard
+						icon={Clock}
+						label="Belum setor"
+						value={belumSetor}
+						color="text-system-orange"
+						sub="hari ini"
+						action="belum-setor"
+					/>
+				</div>
+			)}
+
+			{view === "sudah-setor" && (
 				<section className="rounded-2xl bg-card p-4 shadow-[var(--shadow-surface)]" aria-live="polite">
 					<div className="mb-3 flex items-center justify-between gap-3">
-						<div>
-							<h2 className="text-base font-semibold">
-								{view === "sudah-setor"
-									? "Setoran Hari Ini"
-									: "Siswa Belum Setor Hari Ini"}
-							</h2>
-							<p className="text-xs text-muted-foreground">
-								Filter aktif dari ringkasan dashboard
-							</p>
-						</div>
+						<h2 className="text-base font-semibold">Setoran Hari Ini</h2>
 						<Link
 							to="/dashboard"
 							search={{}}
 							className="rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
-							Tutup Filter
+							Tutup
 						</Link>
 					</div>
-					<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-						{view === "sudah-setor"
-							? setoranList
+					{sudahSetor === 0 ? (
+						<p className="py-6 text-center text-sm text-muted-foreground">
+							Belum ada setoran hari ini.
+						</p>
+					) : (
+						<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+							{setoranList
 									.filter((record) => record.tanggal === today)
 									.map((record) => (
 										<div key={record.id} className="rounded-xl bg-muted/50 px-3 py-2.5">
@@ -375,19 +396,14 @@ function DashboardPage() {
 												{record.type} · {getSurahName(record.surah)} · Ayat {record.ayatAwal}–{record.ayatAkhir}
 											</p>
 										</div>
-									))
-							: siswaList
-									.filter((student) => !todaySubmissionStudentIds.has(student.id))
-									.map((student) => (
-										<div key={student.id} className="rounded-xl bg-muted/50 px-3 py-2.5">
-											<p className="truncate text-sm font-semibold">{student.nama}</p>
-											<p className="text-xs text-muted-foreground">Belum ada setoran hari ini</p>
-										</div>
 									))}
-					</div>
+						</div>
+					)}
 				</section>
 			)}
 
+			{hasStudents && (
+				<>
 			{/* Presensi */}
 			<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 				<div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -494,7 +510,7 @@ function DashboardPage() {
 					<p className="py-8 text-center text-sm text-muted-foreground">
 						Belum ada siswa.{" "}
 						<Link
-							to="/pengaturan"
+							to="/manajemen-data"
 							className="font-medium text-primary hover:underline"
 						>
 							Tambah siswa
@@ -503,6 +519,90 @@ function DashboardPage() {
 				)}
 			</div>
 
+			<section
+				id="belum-setor"
+				aria-labelledby="belum-setor-heading"
+				className="scroll-mt-20 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]"
+			>
+				<div className="mb-2 flex items-baseline justify-between gap-3">
+					<h2 id="belum-setor-heading" className="text-base font-semibold">
+						Belum setor hari ini
+					</h2>
+					<span className="text-xs tabular-nums text-muted-foreground">
+						{belumSetor} dari {siswaList.length} siswa
+					</span>
+				</div>
+				{setorQueue.length === 0 ? (
+					<p className="py-6 text-center text-sm text-muted-foreground">
+						Semua siswa sudah setor hari ini.
+					</p>
+				) : (
+					<>
+						<ul className="divide-y divide-border">
+							{(showAllQueue ? setorQueue : setorQueue.slice(0, QUEUE_LIMIT)).map(
+								({ siswa, last, absence }) => (
+									<li
+										key={siswa.id}
+										className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5"
+									>
+										<div className="min-w-0 flex-1">
+											<p className="truncate text-[0.9375rem] font-medium">
+												{siswa.nama}
+												{absence && (
+													<span className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground">
+														{absence}
+													</span>
+												)}
+											</p>
+											<p className="truncate text-xs text-muted-foreground">
+												{last
+													? `Terakhir: ${getSurahName(last.lintas && last.surahAkhir ? last.surahAkhir : last.surah)} ayat ${last.ayatAkhir} · ${fmtDate(last.tanggal)}`
+													: "Belum pernah setor"}
+											</p>
+										</div>
+										<div className="flex w-full gap-2 sm:w-auto">
+											<Link
+												to="/ziyadah"
+												search={{ siswa: siswa.id }}
+												className={cn(buttonVariants({ size: "sm" }), "flex-1 sm:flex-none")}
+											>
+												Ziyadah
+											</Link>
+											<Link
+												to="/murajaah"
+												search={{ siswa: siswa.id }}
+												className={cn(
+													buttonVariants({ size: "sm", variant: "outline" }),
+													"flex-1 sm:flex-none",
+												)}
+											>
+												Murajaah
+											</Link>
+										</div>
+									</li>
+								),
+							)}
+						</ul>
+						{setorQueue.length > QUEUE_LIMIT && (
+							<button
+								type="button"
+								onClick={() => setShowAllQueue((v) => !v)}
+								className="mt-2 w-full rounded-xl py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+							>
+								{showAllQueue
+									? "Tampilkan lebih sedikit"
+									: `Tampilkan semua (${setorQueue.length})`}
+							</button>
+						)}
+					</>
+				)}
+			</section>
+
+				</>
+			)}
+
+			{setoranList.length > 0 && (
+				<>
 			{/* Weekly/Monthly: Bar / Line */}
 			<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 				{isMobile ? (
@@ -669,6 +769,8 @@ function DashboardPage() {
 					</>
 				)}
 			</div>
+				</>
+			)}
 
 			{/* Recent Activity */}
 			{recentSetoran.length > 0 && (
@@ -690,7 +792,7 @@ function DashboardPage() {
 									<p className="text-xs text-muted-foreground">
 											{r.lintas && r.surahAkhir
 												? `${getSurahName(r.surah)} → ${getSurahName(r.surahAkhir)} (${r.ayatAwal}–${r.ayatAkhir})`
-												: `${getSurahName(r.surah)} ${r.ayatAwal}:${r.ayatAkhir}`}
+												: `${getSurahName(r.surah)} ${r.ayatAwal}–${r.ayatAkhir}`}
 										</p>
 									</div>
 									<div className="flex items-center gap-2 shrink-0">
@@ -753,6 +855,8 @@ function DashboardPage() {
 				</div>
 			)}
 
+			{hasStudents && (
+				<>
 			{/* Siswa Progress */}
 			<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 				<h2 className="mb-4 text-base font-semibold">Progres Siswa</h2>
@@ -810,7 +914,7 @@ function DashboardPage() {
 					<p className="py-8 text-center text-sm text-muted-foreground">
 						Belum ada siswa.{" "}
 						<Link
-							to="/pengaturan"
+							to="/manajemen-data"
 							className="font-medium text-primary hover:underline"
 						>
 							Tambah siswa
@@ -818,6 +922,8 @@ function DashboardPage() {
 					</p>
 				)}
 			</div>
+				</>
+			)}
 
 			{/* Reset confirmation */}
 			<AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
@@ -964,13 +1070,13 @@ function StatCard({
 	const content = (
 		<>
 			<div
-				className={`flex size-10 items-center justify-center rounded-[0.75rem] bg-muted ${color}`}
+				className={`hidden size-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-muted sm:flex ${color}`}
 			>
 				<HugeiconsIcon icon={icon} strokeWidth={1.8} className="size-5" />
 			</div>
 			<div className="min-w-0">
 				<p className="text-[0.8125rem] text-muted-foreground">{label}</p>
-				<p className="text-[1.5rem] font-bold leading-tight tracking-[-0.02em] tabular-nums">
+				<p className="text-[1.25rem] font-bold leading-tight tracking-[-0.02em] tabular-nums sm:text-[1.5rem]">
 					{value}
 				</p>
 				{sub && (
@@ -981,7 +1087,7 @@ function StatCard({
 			</div>
 		</>
 	);
-	const className = `flex min-h-24 items-center gap-3 rounded-2xl border bg-card p-4 text-left shadow-xs transition-[border-color,background-color,box-shadow] ${
+	const className = `flex min-h-20 items-center gap-3 rounded-2xl border bg-card p-3 text-left sm:min-h-24 sm:p-4 shadow-xs transition-[border-color,background-color,box-shadow] ${
 		action
 			? "hover:border-primary/30 hover:bg-primary/5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 			: ""
@@ -990,6 +1096,13 @@ function StatCard({
 	if (action === "presensi") {
 		return (
 			<Link to="/presensi" className={className} aria-label="Buka presensi hari ini">
+				{content}
+			</Link>
+		);
+	}
+	if (action === "belum-setor") {
+		return (
+			<Link to="/dashboard" hash="belum-setor" className={className}>
 				{content}
 			</Link>
 		);

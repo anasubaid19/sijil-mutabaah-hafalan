@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth/auth-client";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
@@ -76,11 +77,11 @@ function LoginPage() {
 					<img
 						src="/logo-sijil-v3.svg"
 						alt="Sijil"
-						className="size-14 rounded-[1rem] shadow-[var(--shadow-surface)]"
+						className="size-14 outline-none"
 					/>
 					<h1 className="text-title">Sijil Mutaba'ah</h1>
 					<p className="text-center text-[0.9375rem] text-muted-foreground">
-						Masuk untuk melacak hafalan
+						Masuk atau buat akun untuk melacak hafalan
 					</p>
 				</div>
 
@@ -208,15 +209,39 @@ function LoginPage() {
 					</form>
 				)}
 
-				{tab === "ustadz" && (
-					<p className="text-center text-[0.9375rem] text-muted-foreground">
-						Belum punya akun?{" "}
-						<Link
-							to="/register"
-							className="font-medium text-primary hover:underline"
-						>
-							Daftar
-						</Link>
+				{tab === "ustadz" ? (
+					<section aria-labelledby="signup-heading" className="space-y-3">
+						<div className="flex items-center gap-3" aria-hidden="true">
+							<span className="h-px flex-1 bg-border" />
+							<span className="text-[0.8125rem] text-muted-foreground">
+								atau
+							</span>
+							<span className="h-px flex-1 bg-border" />
+						</div>
+						<div className="rounded-[1rem] bg-primary/[0.06] p-4 text-center ring-1 ring-primary/15">
+							<p
+								id="signup-heading"
+								className="text-[0.9375rem] font-semibold text-foreground"
+							>
+								Baru di Sijil Mutaba'ah?
+							</p>
+							<p className="mt-1 text-[0.8125rem] text-muted-foreground">
+								Buat akun ustadz untuk mulai mencatat hafalan santri.
+							</p>
+							<Link
+								to="/register"
+								className={cn(
+									buttonVariants({ variant: "outline" }),
+									"mt-3 w-full border-primary/40 text-primary hover:bg-primary/10",
+								)}
+							>
+								Buat Akun Baru
+							</Link>
+						</div>
+					</section>
+				) : (
+					<p className="text-center text-[0.8125rem] text-muted-foreground">
+						Belum punya ID Siswa? Minta kepada ustadz pembimbing anak Anda.
 					</p>
 				)}
 			</div>

@@ -131,7 +131,7 @@ export function StudentDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			<DialogContent className="sm:max-w-lg bg-card text-card-foreground">
 				<DialogHeader>
 					<DialogTitle>
 						{editingSiswa ? "Edit Siswa" : "Tambah Siswa"}
@@ -171,7 +171,7 @@ export function StudentDialog({
 					<div className="grid gap-3 sm:grid-cols-3">
 						<div className="space-y-1">
 							<label htmlFor="dialog-metode" className="text-sm font-medium">
-								Metode
+								Metode Target
 							</label>
 							<select
 								id="dialog-metode"

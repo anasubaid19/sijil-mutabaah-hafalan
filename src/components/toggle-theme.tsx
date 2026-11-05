@@ -7,7 +7,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 
 export function ToggleTheme() {
-	const { theme, setTheme } = useTheme();
+	const { resolvedTheme, setTheme } = useTheme();
 	const [isMounted, setIsMounted] = React.useState(false);
 
 	React.useEffect(() => {
@@ -18,7 +18,8 @@ export function ToggleTheme() {
 		return <div className="size-8" />;
 	}
 
-	const isDark = theme === "dark";
+	// resolvedTheme, not theme: with the "system" default, theme is "system" even when the UI is dark.
+	const isDark = resolvedTheme === "dark";
 
 	return (
 		<Button

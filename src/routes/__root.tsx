@@ -9,11 +9,13 @@ import { useEffect } from "react";
 import { registerSW } from "virtual:pwa-register";
 import { Toaster } from "@/components/ui/sonner";
 import "@/lib/styles.css";
+import { installIndonesianValidation } from "@/lib/validation-messages";
 
 function ServiceWorkerRegistration() {
 	useEffect(() => {
 		registerSW({ immediate: true });
 	}, []);
+	useEffect(() => installIndonesianValidation(), []);
 
 	return null;
 }

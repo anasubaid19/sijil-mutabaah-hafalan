@@ -1063,6 +1063,45 @@ export function validateAyat(
 	return null;
 }
 
+export interface SetoranRange {
+	surah: number;
+	ayatAwal: number;
+	ayatAkhir: number;
+	surahAkhir?: number | null;
+	lintas?: boolean;
+}
+
+function isAyahNumber(n: unknown): boolean {
+	return typeof n === "number" && Number.isInteger(n) && n >= 1;
+}
+
+/** Shared by the setoran forms and /api/setoran. Returns a user-facing error, or null when valid. */
+export function validateSetoranRange(range: SetoranRange): string | null {
+	const start = SURAH_DATA.find((s) => s.number === range.surah);
+	if (!start) return "Surah tidak valid.";
+	if (!isAyahNumber(range.ayatAwal) || !isAyahNumber(range.ayatAkhir)) {
+		return "Nomor ayat harus angka bulat mulai dari 1.";
+	}
+	if (range.ayatAwal > start.ayatCount) {
+		return `Ayat awal melebihi jumlah ayat ${start.name} (${start.ayatCount} ayat).`;
+	}
+
+	let end = start;
+	if (range.lintas) {
+		const found = SURAH_DATA.find((s) => s.number === range.surahAkhir);
+		if (!found) return "Surah akhir tidak valid.";
+		if (found.number <= start.number) return "Surah akhir harus setelah surah awal.";
+		end = found;
+	} else if (range.ayatAkhir < range.ayatAwal) {
+		return `Ayat akhir (${range.ayatAkhir}) tidak boleh lebih kecil dari ayat awal (${range.ayatAwal}).`;
+	}
+
+	if (range.ayatAkhir > end.ayatCount) {
+		return `Ayat akhir melebihi jumlah ayat ${end.name} (${end.ayatCount} ayat).`;
+	}
+	return null;
+}
+
 // Juz boundaries (Hafs, Madinah mushaf): verse where each of the 30 juz starts
 const JUZ_STARTS: { surah: number; ayat: number }[] = [
 	{ surah: 1, ayat: 1 },

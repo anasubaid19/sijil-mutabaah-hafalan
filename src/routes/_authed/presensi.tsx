@@ -1,9 +1,9 @@
 import { CalendarCheck } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import {
 	AlertDialog,
@@ -216,6 +216,13 @@ function PresensiPage() {
 		}
 	}, [presensiList, today]);
 
+	const statusCounts = Object.fromEntries(
+		PRESENSI_STATUSES.map((st) => [
+			st,
+			presensiList.filter((p) => p.status === st).length,
+		]),
+	) as Record<PresensiStatus, number>;
+
 	const filtered = siswaList.filter(
 		(s) =>
 			s.nama.toLowerCase().includes(search.toLowerCase()) &&
@@ -243,87 +250,78 @@ function PresensiPage() {
 				})}`}
 			/>
 
-			{/* Controls */}
-			<div className="flex flex-wrap items-center gap-2">
-				<Button
-					variant="outline"
-					size="sm"
-					onClick={markAllPresent}
-					disabled={busy}
-				>
-					{busy ? "Menyimpan..." : "Semua Hadir"}
-				</Button>
-				<Button
-					variant="outline"
-					size="sm"
-					onClick={() => setResetOpen(true)}
-					disabled={busy}
-				>
-					Atur Ulang
-				</Button>
-				<div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-					<Input
-						aria-label="Cari siswa"
-						placeholder="Cari siswa…"
-						value={search}
-						onChange={(e) => setSearch(e.target.value)}
-						className="w-full sm:w-44"
-					/>
-				</div>
-			</div>
+			{siswaList.length > 0 && (
+				<>
+					{/* Controls */}
+					<div className="flex flex-wrap items-center gap-2">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={markAllPresent}
+							disabled={busy}
+						>
+							{busy ? "Menyimpan..." : "Semua Hadir"}
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => setResetOpen(true)}
+							disabled={busy}
+						>
+							Atur Ulang
+						</Button>
+						<div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+							<Input
+								aria-label="Cari siswa"
+								placeholder="Cari siswa…"
+								value={search}
+								onChange={(e) => setSearch(e.target.value)}
+								className="w-full sm:w-44"
+							/>
+						</div>
+					</div>
 
-			{/* Status filter */}
-			<div className="flex flex-wrap items-center gap-2">
-				<button
-					type="button"
-					aria-pressed={statusFilter === "all"}
-					aria-label="Filter semua status"
-					onClick={() => setStatusFilter("all")}
-					className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-						statusFilter === "all"
-							? "bg-primary text-primary-foreground"
-							: "bg-muted text-muted-foreground hover:bg-muted/80"
-					}`}
-				>
-					Semua
-				</button>
-				{PRESENSI_STATUSES.map((st) => (
-					<button
-						key={st}
-						type="button"
-						aria-pressed={statusFilter === st}
-						aria-label={`Filter status ${st}`}
-						onClick={() => setStatusFilter(st)}
-						className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-							statusFilter === st
-								? CHIP_ACTIVE[st]
-								: `${CHIP_COLORS[st]} hover:opacity-80`
-						}`}
+					{/* Status filter — doubles as the key for the H/I/S/A row buttons */}
+					<div
+						className="flex flex-wrap items-center gap-2"
+						role="group"
+						aria-label="Filter status kehadiran"
 					>
-						{st}
-					</button>
-				))}
-			</div>
-
-			{/* Legend */}
-			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] text-muted-foreground">
-				<span className="inline-flex items-center gap-1">
-					<span className="inline-block size-2 rounded-sm bg-system-green" />H =
-					Hadir
-				</span>
-				<span className="inline-flex items-center gap-1">
-					<span className="inline-block size-2 rounded-sm bg-system-blue" />I =
-					Izin
-				</span>
-				<span className="inline-flex items-center gap-1">
-					<span className="inline-block size-2 rounded-sm bg-system-orange" />S =
-					Sakit
-				</span>
-				<span className="inline-flex items-center gap-1">
-					<span className="inline-block size-2 rounded-sm bg-system-red" />A =
-					Alpha
-				</span>
-			</div>
+						<button
+							type="button"
+							aria-pressed={statusFilter === "all"}
+							onClick={() => setStatusFilter("all")}
+							className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+								statusFilter === "all"
+									? "bg-primary text-primary-foreground"
+									: "bg-muted text-muted-foreground hover:bg-muted/80"
+							}`}
+						>
+							Semua <span className="tabular-nums opacity-75">{siswaList.length}</span>
+						</button>
+						{PRESENSI_STATUSES.map((st) => (
+							<button
+								key={st}
+								type="button"
+								aria-pressed={statusFilter === st}
+								aria-label={`Filter ${st}: ${statusCounts[st]} siswa`}
+								onClick={() => setStatusFilter(st)}
+								className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+									statusFilter === st
+										? CHIP_ACTIVE[st]
+										: `${CHIP_COLORS[st]} hover:opacity-80`
+								}`}
+							>
+								<span aria-hidden className="font-bold">
+									{st[0]}
+								</span>
+								{st}
+								<span className="tabular-nums opacity-75">{statusCounts[st]}</span>
+							</button>
+						))}
+					</div>
+				</>
+			)}
 
 			{/* Student List */}
 			{filtered.length > 0 ? (
@@ -374,17 +372,44 @@ function PresensiPage() {
 					})}
 				</div>
 			) : (
-				<div className="flex flex-col items-center gap-2 py-12">
+				<div className="flex flex-col items-center gap-3 py-12 text-center">
 					<HugeiconsIcon
 						icon={CalendarCheck}
-						className="size-8 text-muted-foreground/30"
+						className="size-8 text-muted-foreground/40"
 						strokeWidth={1.5}
+						aria-hidden
 					/>
-					<p className="text-sm text-muted-foreground">
-						{siswaList.length === 0
-							? "Belum ada siswa"
-							: "Tidak ada hasil dengan filter ini"}
-					</p>
+					{siswaList.length === 0 ? (
+						<>
+							<div className="space-y-1">
+								<p className="text-[0.9375rem] font-medium">Belum ada siswa</p>
+								<p className="text-sm text-muted-foreground">
+									Tambahkan siswa dulu, lalu presensi bisa diisi di sini.
+								</p>
+							</div>
+							<Link to="/manajemen-data" className={buttonVariants({ size: "sm" })}>
+								Tambah siswa
+							</Link>
+						</>
+					) : (
+						<>
+							<p className="text-sm text-muted-foreground">
+								{search
+									? `Tidak ada siswa bernama "${search}"`
+									: `Tidak ada siswa berstatus ${statusFilter}`}
+							</p>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => {
+									setSearch("");
+									setStatusFilter("all");
+								}}
+							>
+								Tampilkan semua
+							</Button>
+						</>
+					)}
 				</div>
 			)}
 

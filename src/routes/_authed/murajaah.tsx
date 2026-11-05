@@ -36,6 +36,7 @@ import {
 	nextAfter,
 	type SetoranData,
 } from "@/lib/progress";
+import { saveSetoran } from "@/lib/setoran-client";
 import { localDateString } from "@/lib/utils";
 
 interface Siswa {
@@ -52,6 +53,8 @@ const JENIS_MURAJAAH = [
 	"Muraja'ah",
 ];
 export const Route = createFileRoute("/_authed/murajaah")({
+	validateSearch: (search: Record<string, unknown>): { siswa?: string } =>
+		typeof search.siswa === "string" ? { siswa: search.siswa } : {},
 	component: MurajaahPage,
 });
 
@@ -507,7 +510,8 @@ function MurajaahPage() {
 	const navigate = useNavigate();
 	const desktopLayout = useMediaQuery("(min-width: 1024px)");
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
-	const [selectedSiswa, setSelectedSiswa] = useState("");
+	const { siswa: siswaFromSearch } = Route.useSearch();
+	const [selectedSiswa, setSelectedSiswa] = useState(siswaFromSearch ?? "");
 	const [tanggal, setTanggal] = useState(localDateString());
 	const [jenis, setJenis] = useState("Murajaah Fardi");
 	const [surahA, setSurahA] = useState("");
@@ -640,26 +644,22 @@ function MurajaahPage() {
 			setLoading(true);
 			const surahAData = findSurah(surahA);
 
-			const res = await fetch("/api/setoran", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					siswaId: selectedSiswa,
-					type: jenis,
-					tanggal,
-					surah: surahAData?.number ?? 0,
-					surahAkhir: endSurah.number,
-					lintas: true,
-					ayatAwal: Number.parseInt(dariAyat, 10) || 1,
-					ayatAkhir: Number.parseInt(lintasSampaiAyat, 10) || 0,
-					status: gred,
-					catatan,
-				}),
+			const saveError = await saveSetoran({
+				siswaId: selectedSiswa,
+				type: jenis,
+				tanggal,
+				surah: surahAData?.number ?? 0,
+				surahAkhir: endSurah.number,
+				lintas: true,
+				ayatAwal: Number.parseInt(dariAyat, 10) || 1,
+				ayatAkhir: Number.parseInt(lintasSampaiAyat, 10) || 0,
+				status: gred,
+				catatan,
 			});
 
 			setLoading(false);
 
-			if (res.ok) {
+			if (!saveError) {
 				completeSave({
 					type: jenis,
 					surah: 0,
@@ -669,7 +669,7 @@ function MurajaahPage() {
 					ayatAkhir: Number.parseInt(lintasSampaiAyat, 10) || 0,
 				}, advanceStudent);
 			} else {
-				toast.error("Gagal menyimpan");
+				toast.error(saveError);
 			}
 		} else {
 			if (!sampaiAyat) {
@@ -683,27 +683,23 @@ function MurajaahPage() {
 			}
 
 			setLoading(true);
-			const res = await fetch("/api/setoran", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					siswaId: selectedSiswa,
-					type: jenis,
-					tanggal,
-					surah: findSurah(surahA)?.number ?? 0,
-					ayatAwal: Number.parseInt(dariAyat, 10) || 0,
-					ayatAkhir:
-						Number.parseInt(sampaiAyat, 10) ||
-						Number.parseInt(dariAyat, 10) ||
-						0,
-					status: gred,
-					catatan,
-				}),
+			const saveError = await saveSetoran({
+				siswaId: selectedSiswa,
+				type: jenis,
+				tanggal,
+				surah: findSurah(surahA)?.number ?? 0,
+				ayatAwal: Number.parseInt(dariAyat, 10) || 0,
+				ayatAkhir:
+					Number.parseInt(sampaiAyat, 10) ||
+					Number.parseInt(dariAyat, 10) ||
+					0,
+				status: gred,
+				catatan,
 			});
 
 			setLoading(false);
 
-			if (res.ok) {
+			if (!saveError) {
 				completeSave({
 					type: jenis,
 					surah: findSurah(surahA)?.number ?? 0,
@@ -715,7 +711,7 @@ function MurajaahPage() {
 						0,
 				}, advanceStudent);
 			} else {
-				toast.error("Gagal menyimpan");
+				toast.error(saveError);
 			}
 		}
 	}
@@ -779,6 +775,10 @@ function MurajaahPage() {
 			setLintasSurahEnd(endSurah);
 			if (endAyat) setLintasSampaiAyat(String(endAyat));
 		} else {
+			setLintasMode(false);
+			setLintasSurahEnd("");
+			setLintasSampaiAyat("");
+			setLintasSampaiError("");
 			setSampaiAyat(String(ayatAkhir));
 		}
 		setMushafOpen(false);

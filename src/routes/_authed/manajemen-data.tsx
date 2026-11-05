@@ -14,6 +14,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { SaveStatus } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes";
@@ -127,7 +128,7 @@ function ManajemenDataPage() {
 	}
 
 	return (
-		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6">
+		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 [&>*]:max-w-3xl">
 			<PageHeader
 				title="Manajemen Data"
 				subtitle="Kelola data inti halaqah dan siswa di sini."
@@ -173,12 +174,7 @@ function ManajemenDataPage() {
 								<Button type="submit" disabled={!profileDirty}>
 									Simpan
 								</Button>
-								{profileDirty && (
-									<span className="flex items-center gap-1.5 text-xs text-system-orange">
-										<span className="size-1.5 rounded-full bg-system-orange" />
-										Belum disimpan
-									</span>
-								)}
+								<SaveStatus dirty={profileDirty} />
 							</div>
 						</form>
 					</section>
@@ -209,12 +205,7 @@ function ManajemenDataPage() {
 								<Button type="submit" disabled={!profileDirty}>
 									Simpan Profil
 								</Button>
-								{profileDirty && (
-									<span className="flex items-center gap-1.5 text-xs text-system-orange">
-										<span className="size-1.5 rounded-full bg-system-orange" />
-										Belum disimpan
-									</span>
-								)}
+								<SaveStatus dirty={profileDirty} />
 							</div>
 						</form>
 					</section>

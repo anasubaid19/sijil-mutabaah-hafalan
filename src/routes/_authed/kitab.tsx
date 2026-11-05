@@ -23,7 +23,7 @@ function KitabPage() {
 	}
 
 	return (
-		<div className="mx-auto max-w-3xl space-y-6 pb-20 md:pb-6">
+		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 [&>*]:max-w-3xl">
 			<PageHeader
 				title="Kitab"
 				subtitle="Baca kitab-kitab yang dikaji di halaqah."

@@ -10,6 +10,7 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/accordion";
+import { SaveStatus } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import {
 	AlertDialog,
@@ -34,7 +35,16 @@ interface UserProfile {
 	halaqahName?: string;
 }
 
+const SETTINGS_TABS = ["sekolah", "akun", "backup", "tutorial", "zonabahaya"] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number];
+
 export const Route = createFileRoute("/_authed/pengaturan")({
+	validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab } => {
+		const tab = search.tab;
+		return SETTINGS_TABS.includes(tab as SettingsTab)
+			? { tab: tab as SettingsTab }
+			: {};
+	},
 	component: PengaturanPage,
 });
 
@@ -113,12 +123,7 @@ function ProfileSection({
 						>
 							Simpan
 						</Button>
-						{dirty && (
-							<span className="flex items-center gap-1.5 text-xs text-system-orange">
-								<span className="size-1.5 rounded-full bg-system-orange" />
-								Belum disimpan
-							</span>
-						)}
+						<SaveStatus dirty={dirty} />
 					</div>
 				</form>
 			</section>
@@ -151,12 +156,7 @@ function ProfileSection({
 						>
 							Simpan Profil
 						</Button>
-						{dirty && (
-							<span className="flex items-center gap-1.5 text-xs text-system-orange">
-								<span className="size-1.5 rounded-full bg-system-orange" />
-								Belum disimpan
-							</span>
-						)}
+						<SaveStatus dirty={dirty} />
 					</div>
 				</form>
 			</section>
@@ -338,12 +338,7 @@ function SchoolSection({
 					>
 						{schoolSaving ? "Menyimpan..." : "Simpan"}
 					</Button>
-					{dirty && (
-						<span className="flex items-center gap-1.5 text-xs text-system-orange">
-							<span className="size-1.5 rounded-full bg-system-orange" />
-							Belum disimpan
-						</span>
-					)}
+					<SaveStatus dirty={dirty} />
 				</div>
 			</div>
 		</section>
@@ -574,6 +569,7 @@ function DangerZoneSection({
 // ---------------------------------------------------------------------------
 
 function PengaturanPage() {
+	const { tab: requestedTab } = Route.useSearch();
 	const [isMobile, setIsMobile] = useState(
 		typeof window !== "undefined" && window.innerWidth < 768,
 	);
@@ -645,7 +641,8 @@ function PengaturanPage() {
 					});
 				}
 				setLastBackup(localStorage.getItem("sijil_last_backup"));
-				const savedAccordion = localStorage.getItem("sijil_accordion_open");
+				const savedAccordion =
+					requestedTab ?? localStorage.getItem("sijil_accordion_open");
 				setAccordionValue(savedAccordion ? [savedAccordion] : []);
 			} catch {}
 			setLoading(false);
@@ -940,7 +937,7 @@ function PengaturanPage() {
 	);
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6 pb-20 md:pb-6">
+		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 [&>*]:max-w-3xl">
 			<PageHeader
 				title="Pengaturan"
 				subtitle="Kelola konfigurasi aplikasi, akun, dan data."
@@ -986,7 +983,7 @@ function PengaturanPage() {
 					</AccordionItem>
 				</Accordion>
 			) : (
-				<Tabs defaultValue="sekolah">
+				<Tabs defaultValue={requestedTab ?? "sekolah"} key={requestedTab ?? "default"}>
 					<TabsList className="h-auto w-full max-w-full justify-start overflow-x-auto">
 						<TabsTrigger value="sekolah">Profil Sekolah</TabsTrigger>
 						<TabsTrigger value="akun">Akun</TabsTrigger>
