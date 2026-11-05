@@ -30,6 +30,37 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
 	{
+		id: "2026-11-05-pembaruan-tampilan-migrasi-dan-perbaikan",
+		date: "2026-11-05",
+		title: "Pembaruan tampilan, migrasi, dan perbaikan",
+		items: [
+			{
+				kind: "Fitur baru",
+				text: "Desain baru bergaya Apple HIG/Liquid Glass diterapkan di seluruh halaman aplikasi.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Banner migrasi data dengan toggle admin dan pemblokiran penulisan data saat migrasi.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Pembaca PDF in-app yang responsif untuk melihat dokumen langsung di aplikasi.",
+			},
+			{
+				kind: "Peningkatan",
+				text: "Transisi UI lebih ringan, form setoran tunggal responsif, dan overflow horizontal diperbaiki.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Perbaikan dialog tambah siswa pada mode gelap, label Metode Target, dan garis sidebar.",
+			},
+			{
+				kind: "Catatan",
+				text: "Banner Yang baru di Sijil menggantikan dialog rilis lama agar informasi lebih ringkas.",
+			},
+		],
+	},
+	{
 		id: "2026-10-25-profil-sekolah-per-akun",
 		date: "2026-10-25",
 		title: "Profil sekolah kini tersimpan per akun",
