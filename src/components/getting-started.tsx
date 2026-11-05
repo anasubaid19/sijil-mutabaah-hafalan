@@ -15,6 +15,7 @@ type Step = {
 	detail: string;
 	done: boolean;
 	to: "/manajemen-data" | "/presensi" | "/ziyadah" | "/laporan";
+	hash?: string;
 	cta: string;
 };
 
@@ -26,6 +27,7 @@ export function GettingStarted({ hasStudents, hasAttendanceToday, hasSetoran }: 
 			detail: "Nama dan target hafalan tiap siswa.",
 			done: hasStudents,
 			to: "/manajemen-data",
+			hash: "kelola-siswa",
 			cta: "Tambah siswa",
 		},
 		{
@@ -108,6 +110,7 @@ export function GettingStarted({ hasStudents, hasAttendanceToday, hasSetoran }: 
 							{!step.done && (
 								<Link
 									to={step.to}
+									hash={step.hash}
 									className={cn(
 										buttonVariants({ size: "sm", variant: isNext ? "default" : "ghost" }),
 										"shrink-0",

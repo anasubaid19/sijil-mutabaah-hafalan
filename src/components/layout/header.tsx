@@ -80,7 +80,7 @@ export function Header({ title }: HeaderProps) {
 							<button
 								type="button"
 								aria-label={`Menu akun${userName ? `: ${userName}` : ""}`}
-								className="flex h-9 items-center gap-2 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 data-popup-open:bg-accent"
+								className="flex h-11 items-center gap-2 rounded-full py-1 pr-2 pl-1 sm:h-9 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 data-popup-open:bg-accent"
 							/>
 						}
 					>

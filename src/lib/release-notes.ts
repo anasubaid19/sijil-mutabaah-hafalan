@@ -52,7 +52,7 @@ export const RELEASES: ReleaseNote[] = [
 			},
 			{
 				kind: "Perbaikan",
-				text: "Perbaikan dialog tambah siswa pada mode gelap, label Metode Target, dan garis sidebar.",
+				text: "Perbaikan dialog tambah siswa pada mode gelap, label Metode Target, garis sidebar, dan target sentuh yang lebih nyaman di perangkat mobile.",
 			},
 			{
 				kind: "Catatan",

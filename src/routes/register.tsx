@@ -39,7 +39,7 @@ function RegisterPage() {
 	}
 
 	return (
-		<div className="flex min-h-screen items-center justify-center p-4">
+		<div className="flex min-h-dvh items-center justify-center p-4">
 			<div className="w-full max-w-sm space-y-6 rounded-[1.5rem] bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
 				<div className="flex flex-col items-center gap-2.5">
 					<img
@@ -113,7 +113,7 @@ function RegisterPage() {
 					Sudah punya akun?{" "}
 					<Link
 						to="/login"
-						className="font-medium text-primary hover:underline"
+						className="inline-flex min-h-11 items-center px-1 font-medium text-primary hover:underline"
 					>
 						Masuk
 					</Link>

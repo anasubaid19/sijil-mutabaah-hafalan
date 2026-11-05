@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
 import { MushafPanel } from "@/components/mushaf-panel";
+import { SetoranFormActions } from "@/components/setoran-form-actions";
 import { showSubmissionSuccess } from "@/components/submission-success-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -168,7 +169,7 @@ function FormBody(props: FormBodyProps) {
 				<div
 					role="group"
 					aria-labelledby="murajaah-jenis-label"
-					className="flex flex-wrap gap-2"
+					className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
 				>
 					{JENIS_MURAJAAH.map((j) => (
 						<button
@@ -176,7 +177,7 @@ function FormBody(props: FormBodyProps) {
 							type="button"
 							aria-pressed={props.jenis === j}
 							onClick={() => props.setJenis(j)}
-							className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+							className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:px-4 ${
 								props.jenis === j
 									? "bg-primary text-primary-foreground"
 									: "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -474,34 +475,12 @@ function FormBody(props: FormBodyProps) {
 				/>
 			</div>
 
-			<div className="sticky bottom-[calc(49px+env(safe-area-inset-bottom))] z-10 -mx-1 -mb-1 flex flex-col gap-2 border-t bg-card/95 px-1 pb-1 pt-3 backdrop-blur-sm sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:backdrop-blur-none">
-				<Button
-					type="button"
-					variant="ghost"
-					onClick={props.onCancel}
-					disabled={props.loading}
-					className="w-full sm:w-auto"
-				>
-					Batal
-				</Button>
-				<Button
-					type="submit"
-					name="submitAction"
-					value="next-student"
-					variant="outline"
-					disabled={props.loading}
-					className="w-full sm:w-auto"
-				>
-					Simpan & Siswa Berikutnya
-				</Button>
-				<Button type="submit" disabled={props.loading} className="w-full sm:w-auto">
-					{props.loading
-						? "Menyimpan..."
-						: props.lintasMode
-							? "Simpan 2 Setoran Lintas"
-							: "Simpan Murajaah"}
-				</Button>
-			</div>
+			<SetoranFormActions
+				loading={props.loading}
+				onCancel={props.onCancel}
+				submitLabel={props.lintasMode ? "Simpan 2 Setoran Lintas" : "Simpan Murajaah"}
+				submitLabelShort={props.lintasMode ? "Simpan 2 Setoran" : "Simpan"}
+			/>
 		</form>
 	);
 }
@@ -894,14 +873,15 @@ function MurajaahPage() {
 			)}
 
 			<Dialog open={mushafMobileOpen} onOpenChange={setMushafMobileOpen}>
-				<DialogContent className="max-w-[95vw] max-h-[90vh] overflow-hidden p-0">
+				<DialogContent className="max-w-[95vw] max-h-[90dvh] overflow-hidden p-0">
 					<DialogHeader className="px-4 pt-4">
 						<DialogTitle>Pilih Ayat</DialogTitle>
 					</DialogHeader>
-					<div className="overflow-y-auto max-h-[80vh]">
+					<div className="overflow-y-auto max-h-[80dvh]">
 						<MushafPanel
 							open={mushafMobileOpen}
 							onClose={() => setMushafMobileOpen(false)}
+							hideClose
 							mode="input"
 							onSelect={handleMushafSelect}
 						/>

@@ -48,6 +48,18 @@ function ManajemenDataPage() {
 	const [editingSiswa, setEditingSiswa] = useState<Siswa | null>(null);
 	const [siswaToDelete, setSiswaToDelete] = useState<string | null>(null);
 
+	// Phones manage this data from the Pengaturan accordion; send them straight to that section.
+	useEffect(() => {
+		if (isMobile) {
+			navigate({
+				to: "/pengaturan",
+				search: { tab: "manajemen-data" },
+				hash: window.location.hash.slice(1) || undefined,
+				replace: true,
+			});
+		}
+	}, [isMobile, navigate]);
+
 	useEffect(() => {
 		function onResize() {
 			setIsMobile(window.innerWidth < 768);
@@ -134,20 +146,9 @@ function ManajemenDataPage() {
 				subtitle="Kelola data inti halaqah dan siswa di sini."
 			/>
 			{isMobile ? (
-				<div className="rounded-2xl bg-card p-8 text-center shadow-[var(--shadow-surface)]">
-					<p className="text-sm text-muted-foreground">
-						Gunakan{" "}
-						<span className="font-semibold text-foreground">Pengaturan</span>{" "}
-						untuk mengelola data di perangkat mobile.
-					</p>
-					<Button
-						className="mt-4"
-						onClick={() => navigate({ to: "/pengaturan" })}
-					>
-						Buka Pengaturan
-					</Button>
-				</div>
-			) : (
+				<p className="py-10 text-center text-sm text-muted-foreground">
+					Membuka pengaturan data…
+				</p>			) : (
 				<>
 					{/* Informasi Halaqah */}
 					<section className="space-y-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
@@ -211,7 +212,7 @@ function ManajemenDataPage() {
 					</section>
 
 					{/* Kelola Siswa */}
-					<section className="space-y-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
+					<section id="kelola-siswa" className="scroll-mt-16 space-y-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 						<div className="flex items-center justify-between gap-2">
 							<div>
 								<h3 className="text-lg font-semibold">Kelola Siswa</h3>

@@ -17,15 +17,15 @@ const buttonVariants = cva(
 				default: "h-11 px-5 text-[1.0625rem] sm:h-9 sm:px-4 sm:text-[0.9375rem]",
 				icon: "size-11 sm:size-9",
 				"icon-lg": "size-12 sm:size-10",
-				"icon-sm": "size-9 sm:size-8",
+				"icon-sm": "size-11 sm:size-8",
 				"icon-xl":
 					"size-13 sm:size-11 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
 				"icon-xs":
-					"size-8 rounded-[0.625rem] sm:size-7 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+					"size-11 rounded-[0.625rem] sm:size-7 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
 				lg: "h-12 px-6 text-[1.0625rem] sm:h-10",
-				sm: "h-9 gap-1.5 px-3.5 text-[0.9375rem] sm:h-8",
+				sm: "h-11 gap-1.5 px-4 text-[0.9375rem] sm:h-8 sm:px-3.5",
 				xl: "h-13 px-7 text-[1.125rem] sm:h-11 sm:text-[1.0625rem] [&_svg:not([class*='size-'])]:size-5",
-				xs: "h-8 gap-1 rounded-[0.625rem] px-3 text-[0.8125rem] sm:h-7",
+				xs: "h-11 gap-1 rounded-[0.625rem] px-3 text-[0.8125rem] sm:h-7",
 			},
 			variant: {
 				default:

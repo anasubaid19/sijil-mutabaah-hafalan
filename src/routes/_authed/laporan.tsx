@@ -351,7 +351,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("grid")}
 							aria-pressed={view === "grid"}
-							className={`rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "grid"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -363,7 +363,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("list")}
 							aria-pressed={view === "list"}
-							className={`rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "list"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -424,7 +424,7 @@ function LaporanPage() {
 							key={key}
 							type="button"
 							onClick={() => setStudentSort(key)}
-							className={`flex-1 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:flex-none ${
+							className={`min-h-11 flex-1 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:flex-none ${
 								studentSort === key
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -555,7 +555,7 @@ function LaporanPage() {
 								render={
 									<button
 										type="button"
-										className={`rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${statusColor}`}
+										className={`relative rounded-full border px-3 py-1 text-xs font-bold after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${statusColor}`}
 									/>
 								}
 							>
@@ -569,6 +569,17 @@ function LaporanPage() {
 						</Tooltip>
 					</TooltipProvider>
 				</div>
+				{/* Touch screens have no hover, so the tooltip's reasons would never be seen there. */}
+				{attentionReasons.length > 0 && (
+					<ul className="mt-3 space-y-1 text-[0.8125rem] text-muted-foreground sm:hidden">
+						{attentionReasons.map((reason) => (
+							<li key={reason} className="flex gap-2">
+								<span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-system-orange" />
+								{reason}
+							</li>
+						))}
+					</ul>
+				)}
 				<div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
 					<div>
 						<p className="text-2xl font-bold">{monthlySetoran.length}</p>
@@ -590,10 +601,10 @@ function LaporanPage() {
 			</div>
 
 			{/* Filter by Siswa */}
-			<div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto pb-2 print:hidden">
+			<div className="-mx-4 flex min-w-0 scroll-pl-4 snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:w-full md:max-w-full md:px-0 print:hidden [&::-webkit-scrollbar]:hidden">
 				<button
 					onClick={() => setSelectedSiswa(null)}
-					className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+					className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors md:min-h-0 ${
 						!selectedSiswa
 							? "bg-primary text-primary-foreground"
 							: "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -605,7 +616,7 @@ function LaporanPage() {
 					<button
 						key={s.id}
 						onClick={() => setSelectedSiswa(s.id)}
-						className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+						className={`min-h-11 shrink-0 snap-start whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors md:min-h-0 ${
 							selectedSiswa === s.id
 								? "bg-primary text-primary-foreground"
 								: "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -730,8 +741,9 @@ function LaporanPage() {
 													<button
 														type="button"
 														onClick={() => setSetoranToDelete(r.id)}
-														className="rounded-full p-0.5 text-muted-foreground/50 transition-colors hover:bg-destructive/10 hover:text-destructive"
+														className="-m-2 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive active:bg-destructive/15 sm:m-0 sm:size-7"
 														title="Hapus"
+														aria-label={`Hapus setoran ${siswaList.find((x) => x.id === r.siswaId)?.nama ?? ""}`.trim()}
 													>
 														✕
 													</button>
@@ -789,8 +801,9 @@ function LaporanPage() {
 													<button
 														type="button"
 														onClick={() => setSetoranToDelete(r.id)}
-														className="rounded p-1 text-xs text-muted-foreground/50 transition-colors hover:bg-destructive/10 hover:text-destructive"
+														className="inline-flex size-8 items-center justify-center rounded text-xs text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
 														title="Hapus"
+														aria-label={`Hapus setoran ${siswaList.find((x) => x.id === r.siswaId)?.nama ?? ""}`.trim()}
 													>
 														✕
 													</button>

@@ -71,7 +71,7 @@ function LoginPage() {
 	}
 
 	return (
-		<div className="flex min-h-screen items-center justify-center p-4">
+		<div className="flex min-h-dvh items-center justify-center p-4">
 			<div className="w-full max-w-md space-y-6 rounded-[1.5rem] bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
 				<div className="flex flex-col items-center gap-2.5">
 					<img
@@ -98,7 +98,7 @@ function LoginPage() {
 							setTab("ustadz");
 							setError("");
 						}}
-						className={`flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+						className={`min-h-11 flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
 							tab === "ustadz"
 								? "bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 								: "text-muted-foreground hover:text-foreground"
@@ -113,7 +113,7 @@ function LoginPage() {
 							setTab("orangtua");
 							setError("");
 						}}
-						className={`flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+						className={`min-h-11 flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
 							tab === "orangtua"
 								? "bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 								: "text-muted-foreground hover:text-foreground"

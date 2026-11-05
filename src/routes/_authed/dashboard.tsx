@@ -472,12 +472,12 @@ function DashboardPage() {
 								return (
 									<div
 										key={s.id}
-										className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2"
+										className="flex flex-col gap-2 rounded-xl bg-muted/50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-2"
 									>
-										<span className="text-sm font-medium truncate">
+										<span className="truncate text-[0.9375rem] font-medium sm:text-sm">
 											{s.nama}
 										</span>
-										<div className="flex gap-1">
+										<div className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-1">
 											{PRESENSI_STATUSES.map((st) => (
 												<button
 													type="button"
@@ -485,7 +485,7 @@ function DashboardPage() {
 													onClick={() => handlePresensiChange(s.id, st)}
 													aria-label={`Tandai ${s.nama}: ${st}`}
 													aria-pressed={current === st}
-													className={`rounded-md px-2 py-1.5 text-xs font-semibold min-h-[44px] min-w-[44px] focus-visible:ring-2 focus-visible:ring-ring ${
+													className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[44px] ${
 														current === st ? CHIP_ACTIVE[st] : CHIP_COLORS[st]
 													}`}
 												>
@@ -511,6 +511,7 @@ function DashboardPage() {
 						Belum ada siswa.{" "}
 						<Link
 							to="/manajemen-data"
+							hash="kelola-siswa"
 							className="font-medium text-primary hover:underline"
 						>
 							Tambah siswa
@@ -617,7 +618,7 @@ function DashboardPage() {
 								{chartRange === "week" ? "7 hari terakhir" : "bulan ini"}
 							</p>
 						</div>
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<div className="inline-flex rounded-lg border bg-muted/50 p-0.5">
 								{(
 									[
@@ -630,7 +631,7 @@ function DashboardPage() {
 										type="button"
 										onClick={() => setChartRange(key)}
 										aria-pressed={chartRange === key}
-										className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+										className={`min-h-11 rounded-md px-4 text-[0.8125rem] font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs ${
 											chartRange === key
 												? "bg-background text-foreground shadow-sm"
 												: "text-muted-foreground hover:text-foreground"
@@ -652,7 +653,7 @@ function DashboardPage() {
 										type="button"
 										onClick={() => setChartType(key)}
 										aria-pressed={chartType === key}
-										className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+										className={`min-h-11 rounded-md px-4 text-[0.8125rem] font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs ${
 											chartType === key
 												? "bg-background text-foreground shadow-sm"
 												: "text-muted-foreground hover:text-foreground"
@@ -719,7 +720,7 @@ function DashboardPage() {
 											type="button"
 											onClick={() => setChartRange(key)}
 											aria-pressed={chartRange === key}
-											className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+											className={`min-h-11 rounded-md px-4 text-[0.8125rem] font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs ${
 												chartRange === key
 													? "bg-background text-foreground shadow-sm"
 													: "text-muted-foreground hover:text-foreground"
@@ -741,7 +742,7 @@ function DashboardPage() {
 											type="button"
 											onClick={() => setChartType(key)}
 											aria-pressed={chartType === key}
-											className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+											className={`min-h-11 rounded-md px-4 text-[0.8125rem] font-medium transition-colors sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs ${
 												chartType === key
 													? "bg-background text-foreground shadow-sm"
 													: "text-muted-foreground hover:text-foreground"
@@ -915,6 +916,7 @@ function DashboardPage() {
 						Belum ada siswa.{" "}
 						<Link
 							to="/manajemen-data"
+							hash="kelola-siswa"
 							className="font-medium text-primary hover:underline"
 						>
 							Tambah siswa

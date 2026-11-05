@@ -73,7 +73,7 @@ export function PdfPreviewDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-3xl h-[85vh] flex flex-col">
+			<DialogContent className="sm:max-w-3xl h-[85dvh] flex flex-col">
 				<DialogHeader>
 					<DialogTitle>Preview PDF</DialogTitle>
 				</DialogHeader>

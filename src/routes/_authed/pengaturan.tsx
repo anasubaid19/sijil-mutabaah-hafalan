@@ -35,7 +35,8 @@ interface UserProfile {
 	halaqahName?: string;
 }
 
-const SETTINGS_TABS = ["sekolah", "akun", "backup", "tutorial", "zonabahaya"] as const;
+// "manajemen-data" only exists as an accordion section on phones; on desktop it is its own page.
+const SETTINGS_TABS = ["manajemen-data", "sekolah", "akun", "backup", "tutorial", "zonabahaya"] as const;
 type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export const Route = createFileRoute("/_authed/pengaturan")({
@@ -646,6 +647,11 @@ function PengaturanPage() {
 				setAccordionValue(savedAccordion ? [savedAccordion] : []);
 			} catch {}
 			setLoading(false);
+			// Deep link such as /pengaturan?tab=manajemen-data#kelola-siswa: the accordion body only exists once open.
+			const anchor = window.location.hash.slice(1);
+			if (anchor) {
+				window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 350);
+			}
 		}
 		load();
 		return () => window.removeEventListener("resize", onResize);
@@ -895,7 +901,7 @@ function PengaturanPage() {
 	const manajemenDataContent = () => (
 		<div className="space-y-4">
 			<ProfileSection {...profileSectionProps} compact />
-			<section className="space-y-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
+			<section id="kelola-siswa" className="scroll-mt-16 space-y-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 				<div className="flex items-center justify-between gap-2">
 					<SectionTitle
 						title="Kelola Siswa"
@@ -983,7 +989,10 @@ function PengaturanPage() {
 					</AccordionItem>
 				</Accordion>
 			) : (
-				<Tabs defaultValue={requestedTab ?? "sekolah"} key={requestedTab ?? "default"}>
+				<Tabs
+					defaultValue={requestedTab && requestedTab !== "manajemen-data" ? requestedTab : "sekolah"}
+					key={requestedTab ?? "default"}
+				>
 					<TabsList className="h-auto w-full max-w-full justify-start overflow-x-auto">
 						<TabsTrigger value="sekolah">Profil Sekolah</TabsTrigger>
 						<TabsTrigger value="akun">Akun</TabsTrigger>

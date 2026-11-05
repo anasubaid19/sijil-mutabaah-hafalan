@@ -283,7 +283,7 @@ function PresensiPage() {
 
 					{/* Status filter — doubles as the key for the H/I/S/A row buttons */}
 					<div
-						className="flex flex-wrap items-center gap-2"
+						className="-mx-4 flex scroll-pl-4 snap-x items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
 						role="group"
 						aria-label="Filter status kehadiran"
 					>
@@ -291,7 +291,7 @@ function PresensiPage() {
 							type="button"
 							aria-pressed={statusFilter === "all"}
 							onClick={() => setStatusFilter("all")}
-							className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+							className={`min-h-11 shrink-0 snap-start rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3 ${
 								statusFilter === "all"
 									? "bg-primary text-primary-foreground"
 									: "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -306,7 +306,7 @@ function PresensiPage() {
 								aria-pressed={statusFilter === st}
 								aria-label={`Filter ${st}: ${statusCounts[st]} siswa`}
 								onClick={() => setStatusFilter(st)}
-								className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+								className={`inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3 ${
 									statusFilter === st
 										? CHIP_ACTIVE[st]
 										: `${CHIP_COLORS[st]} hover:opacity-80`
@@ -334,7 +334,7 @@ function PresensiPage() {
 							className="grid items-center gap-2 border-b border-border px-4 py-2.5 transition-colors last:border-b-0 active:bg-muted/60 sm:grid-cols-[minmax(0,1fr)_auto_5.5rem]"
 						>
 							<span className="min-w-0 truncate text-[1.0625rem] font-medium tracking-[-0.01em]">{s.nama}</span>
-							<div className="flex gap-1 justify-self-start sm:justify-self-end">
+							<div className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-1 sm:justify-self-end">
 									{PRESENSI_STATUSES.map((st) => (
 										<button
 											type="button"
@@ -343,7 +343,7 @@ function PresensiPage() {
 											aria-label={`Tandai ${s.nama}: ${st}`}
 										onClick={() => handlePresensiChange(s.id, st)}
 										disabled={rowFeedback[s.id] === "saving"}
-										className={`min-h-9 min-w-9 rounded-lg px-2 py-1 text-xs font-semibold transition-[background-color,color,box-shadow] duration-fast pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait disabled:opacity-60 ${
+										className={`min-h-11 rounded-lg px-2 py-1 text-xs font-semibold transition-[background-color,color,box-shadow] duration-fast sm:min-h-9 sm:min-w-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait disabled:opacity-60 ${
 												current === st ? CHIP_ACTIVE[st] : CHIP_COLORS[st]
 											}`}
 										>
@@ -387,7 +387,7 @@ function PresensiPage() {
 									Tambahkan siswa dulu, lalu presensi bisa diisi di sini.
 								</p>
 							</div>
-							<Link to="/manajemen-data" className={buttonVariants({ size: "sm" })}>
+							<Link to="/manajemen-data" hash="kelola-siswa" className={buttonVariants({ size: "sm" })}>
 								Tambah siswa
 							</Link>
 						</>

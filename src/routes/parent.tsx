@@ -148,14 +148,14 @@ function ParentDashboard() {
 
 	if (loading) {
 		return (
-			<div className="flex min-h-screen items-center justify-center bg-background">
+			<div className="flex min-h-dvh items-center justify-center bg-background">
 				<div className="text-sm text-muted-foreground">Memuat...</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className="min-h-screen bg-background">
+		<div className="min-h-dvh bg-background">
 			<div className="mx-auto w-full max-w-[1200px] px-4 pb-10 sm:px-6 lg:px-8">
 				<div className="animate-in fade-in duration-500">
 					{/* Header */}
@@ -275,50 +275,50 @@ function ParentDashboard() {
 							</div>
 
 							{/* Stats */}
-							<div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-								<div className={`${cardClass} p-5`}>
+							<div className="grid grid-cols-3 gap-2 sm:gap-3">
+								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={BookOpen} className="size-5" />
+										<HugeiconsIcon icon={BookOpen} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Total Setoran</span>
 									</div>
 									<p
 										className={`mt-2 ${
 											setoranList.length > 0
-												? "text-[1.75rem] font-bold tabular-nums"
+												? "text-xl font-bold tabular-nums sm:text-[1.75rem]"
 												: "text-sm text-muted-foreground"
 										}`}
 									>
 										{setoranList.length > 0
 											? setoranList.length
-											: "Belum ada setoran"}
+											: "Belum ada"}
 									</p>
 								</div>
-								<div className={`${cardClass} p-5`}>
+								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={CalendarCheck} className="size-5" />
+										<HugeiconsIcon icon={CalendarCheck} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Kehadiran</span>
 									</div>
 									<p
 										className={`mt-2 ${
 											totalPresensi > 0
-												? "text-[1.75rem] font-bold tabular-nums"
+												? "text-xl font-bold tabular-nums sm:text-[1.75rem]"
 												: "text-sm text-muted-foreground"
 										}`}
 									>
 										{totalPresensi > 0
 											? `${hadirCount}/${totalPresensi}`
-											: "Belum ada data kehadiran"}
+											: "Belum ada"}
 									</p>
 								</div>
-								<div className={`${cardClass} p-5`}>
+								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={History} className="size-5" />
+										<HugeiconsIcon icon={History} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Nilai Terakhir</span>
 									</div>
 									<p
 										className={`mt-2 ${
 											lastGrade
-												? "text-[1.75rem] font-bold tabular-nums"
+												? "text-xl font-bold tabular-nums sm:text-[1.75rem]"
 												: "text-sm text-muted-foreground"
 										}`}
 									>

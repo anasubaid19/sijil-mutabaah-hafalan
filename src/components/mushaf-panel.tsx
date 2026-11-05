@@ -23,6 +23,8 @@ interface MushafPanelProps {
 	mode: "input" | "read";
 	initialSurah?: string;
 	initialAyat?: number;
+	/** Hide the panel's own close button when a dialog already provides one. */
+	hideClose?: boolean;
 }
 
 interface AyahRef {
@@ -85,6 +87,7 @@ export function MushafPanel({
 	onClose,
 	onSelect,
 	mode,
+	hideClose = false,
 }: MushafPanelProps) {
 	const [page, setPage] = useState(1);
 	const [pageDraft, setPageDraft] = useState("1");
@@ -296,9 +299,9 @@ export function MushafPanel({
 	const juz = juzForPage(page);
 	const surahNames = surahNamesForPage(page);
 	const iconBtn =
-		"inline-flex size-9 shrink-0 items-center justify-center rounded-[0.625rem] text-foreground transition-colors hover:bg-accent active:scale-95 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
+		"inline-flex size-11 shrink-0 items-center justify-center rounded-[0.625rem] sm:size-9 text-foreground transition-colors hover:bg-accent active:scale-95 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
 	const selectCls =
-		"h-8 min-w-0 rounded-[0.5rem] border border-border bg-background px-2 text-[0.8125rem] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
+		"h-11 min-w-0 rounded-[0.5rem] border border-border sm:h-8 bg-background px-2 text-[0.8125rem] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
 
 	return (
 		<section
@@ -339,7 +342,7 @@ export function MushafPanel({
 									e.currentTarget.blur();
 								}
 							}}
-							className="w-[3.25ch] rounded-[0.375rem] bg-transparent text-center font-semibold text-foreground underline decoration-dotted decoration-muted-foreground/60 underline-offset-2 hover:bg-accent focus:bg-background focus:no-underline focus:outline-none focus:ring-2 focus:ring-primary/40"
+							className="-my-2.5 h-11 min-w-11 w-[4.5ch] rounded-[0.375rem] bg-transparent text-center sm:my-0 sm:h-auto sm:w-[3.25ch] font-semibold text-foreground underline decoration-dotted decoration-muted-foreground/60 underline-offset-2 hover:bg-accent focus:bg-background focus:no-underline focus:outline-none focus:ring-2 focus:ring-primary/40"
 						/>
 						/ {TOTAL_PAGES}
 					</span>
@@ -356,17 +359,21 @@ export function MushafPanel({
 					<HugeiconsIcon icon={ArrowRight01Icon} className="size-5" />
 				</button>
 
-				<span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
+				{!hideClose && (
+					<>
+						<span className="mx-0.5 h-6 w-px bg-border" aria-hidden="true" />
 
-				<button
-					type="button"
-					onClick={onClose}
-					className={iconBtn}
-					aria-label="Tutup mushaf"
-					title="Tutup (Esc)"
-				>
-					<HugeiconsIcon icon={Cancel01Icon} className="size-4.5" />
-				</button>
+						<button
+							type="button"
+							onClick={onClose}
+							className={iconBtn}
+							aria-label="Tutup mushaf"
+							title="Tutup (Esc)"
+						>
+							<HugeiconsIcon icon={Cancel01Icon} className="size-4.5" />
+						</button>
+					</>
+				)}
 			</header>
 
 			{/* Jump + zoom */}
@@ -380,7 +387,7 @@ export function MushafPanel({
 					}}
 					className={`${selectCls} flex-1`}
 				>
-					<option value="">Lompat ke surah…</option>
+					<option value="">Surah…</option>
 					{SURAH_DATA.map((s) => (
 						<option key={s.number} value={s.number}>
 							{s.number}. {s.name}
@@ -408,7 +415,7 @@ export function MushafPanel({
 						type="button"
 						onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))}
 						disabled={zoom <= ZOOM_MIN}
-						className="inline-flex size-8 items-center justify-center rounded-l-[0.5rem] hover:bg-accent disabled:opacity-30"
+						className="inline-flex size-11 items-center justify-center rounded-l-[0.5rem] hover:bg-accent disabled:opacity-30 sm:size-8"
 						aria-label="Perkecil"
 					>
 						<HugeiconsIcon icon={MinusSignIcon} className="size-3.5" />
@@ -416,7 +423,7 @@ export function MushafPanel({
 					<button
 						type="button"
 						onClick={() => setZoom(100)}
-						className="h-8 w-11 text-[0.75rem] tabular-nums text-muted-foreground hover:text-foreground"
+						className="h-11 w-12 text-[0.75rem] tabular-nums text-muted-foreground hover:text-foreground sm:h-8 sm:w-11"
 						title="Kembalikan ke 100%"
 					>
 						{zoom}%
@@ -425,7 +432,7 @@ export function MushafPanel({
 						type="button"
 						onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))}
 						disabled={zoom >= ZOOM_MAX}
-						className="inline-flex size-8 items-center justify-center rounded-r-[0.5rem] hover:bg-accent disabled:opacity-30"
+						className="inline-flex size-11 items-center justify-center rounded-r-[0.5rem] hover:bg-accent disabled:opacity-30 sm:size-8"
 						aria-label="Perbesar"
 					>
 						<HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
@@ -442,7 +449,7 @@ export function MushafPanel({
 				onKeyDown={handleKeyDown}
 				onTouchStart={handleTouchStart}
 				onTouchEnd={handleTouchEnd}
-				className="relative max-h-[70vh] overflow-auto bg-[#faf7f0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/25"
+				className="relative max-h-[70dvh] overflow-auto bg-[#faf7f0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/25"
 			>
 				{error ? (
 					<div className="flex flex-col items-center gap-3 px-4 py-14 text-center">

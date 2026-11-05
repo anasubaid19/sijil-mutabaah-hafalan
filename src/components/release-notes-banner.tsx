@@ -62,7 +62,7 @@ export function ReleaseNotesBanner() {
 			aria-label="Informasi perubahan aplikasi"
 			className="border-b border-info/20 bg-info-subtle px-3 text-info-subtle-foreground md:px-6"
 		>
-			<div className="flex min-h-10 items-center gap-2.5">
+			<div className="flex min-h-11 items-center gap-1 sm:min-h-10 sm:gap-2.5">
 				<HugeiconsIcon
 					icon={InformationCircleIcon}
 					strokeWidth={1.8}
@@ -77,7 +77,7 @@ export function ReleaseNotesBanner() {
 					onClick={() => setExpanded((v) => !v)}
 					aria-expanded={expanded}
 					aria-controls="release-notes-detail"
-					className="shrink-0 rounded-[0.5rem] px-2 py-1 text-[0.8125rem] font-medium underline-offset-2 hover:bg-info/15 hover:underline"
+					className="inline-flex min-h-11 shrink-0 items-center rounded-[0.5rem] px-3 text-[0.8125rem] font-medium underline-offset-2 hover:bg-info/15 hover:underline sm:min-h-8 sm:px-2"
 				>
 					{expanded ? "Tutup detail" : "Selengkapnya"}
 				</button>
@@ -85,7 +85,7 @@ export function ReleaseNotesBanner() {
 					type="button"
 					onClick={dismiss}
 					aria-label="Tutup info perubahan"
-					className="shrink-0 rounded-full p-1.5 transition-colors hover:bg-info/15 active:bg-info/25"
+					className="inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-info/15 active:bg-info/25 sm:size-8"
 				>
 					<HugeiconsIcon
 						icon={Cancel01Icon}
