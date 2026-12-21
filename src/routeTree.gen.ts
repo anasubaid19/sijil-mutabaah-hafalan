@@ -31,6 +31,7 @@ import { Route as ApiExportPdfRouteImport } from './routes/api/export-pdf'
 import { Route as ApiExportPresensiRouteImport } from './routes/api/export-presensi'
 import { Route as ApiParentAuthRouteImport } from './routes/api/parent-auth'
 import { Route as ApiParentDataRouteImport } from './routes/api/parent-data'
+import { Route as ApiPresenceRouteImport } from './routes/api/presence'
 import { Route as ApiPresensiRouteImport } from './routes/api/presensi'
 import { Route as ApiSchoolProfileRouteImport } from './routes/api/school-profile'
 import { Route as ApiSetoranRouteImport } from './routes/api/setoran'
@@ -149,6 +150,11 @@ const ApiParentDataRoute = ApiParentDataRouteImport.update({
   path: '/api/parent-data',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPresenceRoute = ApiPresenceRouteImport.update({
+  id: '/api/presence',
+  path: '/api/presence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPresensiRoute = ApiPresensiRouteImport.update({
   id: '/api/presensi',
   path: '/api/presensi',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
   '/api/parent-data': typeof ApiParentDataRoute
+  '/api/presence': typeof ApiPresenceRoute
   '/api/presensi': typeof ApiPresensiRoute
   '/api/school-profile': typeof ApiSchoolProfileRoute
   '/api/setoran': typeof ApiSetoranRoute
@@ -243,6 +250,7 @@ export interface FileRoutesByTo {
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
   '/api/parent-data': typeof ApiParentDataRoute
+  '/api/presence': typeof ApiPresenceRoute
   '/api/presensi': typeof ApiPresensiRoute
   '/api/school-profile': typeof ApiSchoolProfileRoute
   '/api/setoran': typeof ApiSetoranRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
   '/api/parent-data': typeof ApiParentDataRoute
+  '/api/presence': typeof ApiPresenceRoute
   '/api/presensi': typeof ApiPresensiRoute
   '/api/school-profile': typeof ApiSchoolProfileRoute
   '/api/setoran': typeof ApiSetoranRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/api/export-presensi'
     | '/api/parent-auth'
     | '/api/parent-data'
+    | '/api/presence'
     | '/api/presensi'
     | '/api/school-profile'
     | '/api/setoran'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | '/api/export-presensi'
     | '/api/parent-auth'
     | '/api/parent-data'
+    | '/api/presence'
     | '/api/presensi'
     | '/api/school-profile'
     | '/api/setoran'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/api/export-presensi'
     | '/api/parent-auth'
     | '/api/parent-data'
+    | '/api/presence'
     | '/api/presensi'
     | '/api/school-profile'
     | '/api/setoran'
@@ -396,6 +408,7 @@ export interface RootRouteChildren {
   ApiExportPresensiRoute: typeof ApiExportPresensiRoute
   ApiParentAuthRoute: typeof ApiParentAuthRoute
   ApiParentDataRoute: typeof ApiParentDataRoute
+  ApiPresenceRoute: typeof ApiPresenceRoute
   ApiPresensiRoute: typeof ApiPresensiRoute
   ApiSchoolProfileRoute: typeof ApiSchoolProfileRoute
   ApiSetoranRoute: typeof ApiSetoranRoute
@@ -562,6 +575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiParentDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/presence': {
+      id: '/api/presence'
+      path: '/api/presence'
+      fullPath: '/api/presence'
+      preLoaderRoute: typeof ApiPresenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/presensi': {
       id: '/api/presensi'
       path: '/api/presensi'
@@ -662,6 +682,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiExportPresensiRoute: ApiExportPresensiRoute,
   ApiParentAuthRoute: ApiParentAuthRoute,
   ApiParentDataRoute: ApiParentDataRoute,
+  ApiPresenceRoute: ApiPresenceRoute,
   ApiPresensiRoute: ApiPresensiRoute,
   ApiSchoolProfileRoute: ApiSchoolProfileRoute,
   ApiSetoranRoute: ApiSetoranRoute,

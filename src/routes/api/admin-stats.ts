@@ -1,8 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { count, eq } from "drizzle-orm";
+import { count, eq, gte } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
+import { ONLINE_WINDOW_MS } from "@/lib/presence";
 import { setoran, siswa, user, userProfile } from "@/lib/db/schema";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function activeSince(windowMs: number) {
+	return db
+		.select({ count: count() })
+		.from(userProfile)
+		.where(gte(userProfile.lastSeenAt, new Date(Date.now() - windowMs)));
+}
 
 export const Route = createFileRoute("/api/admin-stats")({
 	server: {
@@ -22,6 +32,10 @@ export const Route = createFileRoute("/api/admin-stats")({
 						[{ count: totalMusyrif }],
 						[{ count: totalSiswa }],
 						[{ count: totalSetoran }],
+						[{ count: onlineNow }],
+						[{ count: active24h }],
+						[{ count: active7d }],
+						[{ count: active30d }],
 						users,
 					] = await Promise.all([
 						db.select({ count: count() }).from(user),
@@ -31,6 +45,10 @@ export const Route = createFileRoute("/api/admin-stats")({
 							.where(eq(userProfile.role, "musyrif")),
 						db.select({ count: count() }).from(siswa),
 						db.select({ count: count() }).from(setoran),
+						activeSince(ONLINE_WINDOW_MS),
+						activeSince(DAY_MS),
+						activeSince(7 * DAY_MS),
+						activeSince(30 * DAY_MS),
 						db
 							.select({
 								id: user.id,
@@ -40,6 +58,7 @@ export const Route = createFileRoute("/api/admin-stats")({
 								createdAt: user.createdAt,
 								role: userProfile.role,
 								halaqahName: userProfile.halaqahName,
+								lastSeenAt: userProfile.lastSeenAt,
 							})
 							.from(user)
 							.leftJoin(userProfile, eq(user.id, userProfile.id))
@@ -51,6 +70,10 @@ export const Route = createFileRoute("/api/admin-stats")({
 						totalMusyrif,
 						totalSiswa,
 						totalSetoran,
+						onlineNow,
+						active24h,
+						active7d,
+						active30d,
 						users,
 					});
 				} catch (e) {

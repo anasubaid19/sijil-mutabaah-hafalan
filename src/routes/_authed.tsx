@@ -14,6 +14,7 @@ import { MigrationBanner } from "@/components/migration-banner";
 import { ReleaseNotesBanner } from "@/components/release-notes-banner";
 import { TutorialOverlay } from "@/components/tutorial-overlay";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { usePresenceHeartbeat } from "@/hooks/use-presence-heartbeat";
 import { auth } from "@/lib/auth/auth";
 
 const checkSession = createServerFn({ method: "GET" }).handler(async () => {
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/_authed")({
 function AuthedLayout() {
 	const navigate = useNavigate();
 	const [showTutorial, setShowTutorial] = useState(false);
+	usePresenceHeartbeat();
 
 	useEffect(() => {
 		const done = localStorage.getItem("sijil_tutorial_done");

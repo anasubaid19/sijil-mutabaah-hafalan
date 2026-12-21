@@ -8,7 +8,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/start-server-core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
@@ -23,12 +23,19 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { auth } from "@/lib/auth/auth";
+import { ONLINE_WINDOW_MS } from "@/lib/presence";
+
+const STATS_POLL_MS = 30_000;
 
 interface Stats {
 	totalUsers: number;
 	totalMusyrif: number;
 	totalSiswa: number;
 	totalSetoran: number;
+	onlineNow: number;
+	active24h: number;
+	active7d: number;
+	active30d: number;
 	users: {
 		id: string;
 		name: string;
@@ -37,6 +44,7 @@ interface Stats {
 		createdAt: string;
 		role: string;
 		halaqahName: string | null;
+		lastSeenAt: string | null;
 	}[];
 }
 
@@ -95,6 +103,34 @@ function AdminPage() {
 			setLoading(false);
 		}
 		load();
+	}, []);
+
+	const onlineIdsRef = useRef<Set<string> | null>(null);
+
+	useEffect(() => {
+		async function poll() {
+			if (document.visibilityState !== "visible") return;
+			try {
+				const res = await fetch("/api/admin-stats");
+				if (!res.ok) return;
+				const next: Stats = await res.json();
+				const nowIds = new Set(
+					next.users.filter((u) => isOnline(u.lastSeenAt)).map((u) => u.id),
+				);
+				const prev = onlineIdsRef.current;
+				if (prev) {
+					for (const u of next.users) {
+						if (nowIds.has(u.id) && !prev.has(u.id)) {
+							toast.success(`${u.name} (@${u.username}) sedang online`);
+						}
+					}
+				}
+				onlineIdsRef.current = nowIds;
+				setStats(next);
+			} catch {}
+		}
+		const id = setInterval(poll, STATS_POLL_MS);
+		return () => clearInterval(id);
 	}, []);
 
 	async function saveConfig(e: React.FormEvent) {
@@ -211,6 +247,33 @@ function AdminPage() {
 						/>
 					</div>
 
+					<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+						<StatCard
+							icon={Group01Icon}
+							label="Online Sekarang"
+							value={stats.onlineNow}
+							color="text-system-green"
+						/>
+						<StatCard
+							icon={Group01Icon}
+							label="Aktif 24 Jam"
+							value={stats.active24h}
+							color="text-primary"
+						/>
+						<StatCard
+							icon={Group01Icon}
+							label="Aktif 7 Hari"
+							value={stats.active7d}
+							color="text-system-blue"
+						/>
+						<StatCard
+							icon={Group01Icon}
+							label="Aktif 30 Hari"
+							value={stats.active30d}
+							color="text-system-orange"
+						/>
+					</div>
+
 					{stats.users.length > 0 && (
 						<div className="min-w-0 rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 							<h2 className="mb-4 text-base font-semibold">Daftar Pengguna</h2>
@@ -224,6 +287,7 @@ function AdminPage() {
 											<th className="px-3 py-2 text-left">Email</th>
 											<th className="px-3 py-2 text-left">Peran</th>
 											<th className="px-3 py-2 text-left">Halaqah</th>
+											<th className="px-3 py-2 text-left">Status</th>
 											<th className="px-3 py-2 text-left">Daftar</th>
 										</tr>
 									</thead>
@@ -344,6 +408,33 @@ function AdminPage() {
 				</DialogContent>
 			</Dialog>
 		</div>
+	);
+}
+
+function isOnline(lastSeenAt: string | null): boolean {
+	return (
+		lastSeenAt !== null &&
+		Date.now() - new Date(lastSeenAt).getTime() <= ONLINE_WINDOW_MS
+	);
+}
+
+function PresenceBadge({ lastSeenAt }: { lastSeenAt: string | null }) {
+	if (isOnline(lastSeenAt)) {
+		return (
+			<span className="inline-flex items-center gap-1.5 font-semibold text-system-green">
+				<span className="size-2 rounded-full bg-system-green" />
+				Online
+			</span>
+		);
+	}
+	if (!lastSeenAt) return <span className="text-muted-foreground">—</span>;
+	return (
+		<span className="text-muted-foreground">
+			{new Date(lastSeenAt).toLocaleString("id-ID", {
+				dateStyle: "short",
+				timeStyle: "short",
+			})}
+		</span>
 	);
 }
 
