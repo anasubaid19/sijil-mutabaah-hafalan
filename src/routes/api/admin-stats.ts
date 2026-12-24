@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, ne } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
-import { ONLINE_WINDOW_MS } from "@/lib/presence";
+import { ADMIN_USERNAME, ONLINE_WINDOW_MS } from "@/lib/presence";
 import { setoran, siswa, user, userProfile } from "@/lib/db/schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -11,7 +11,13 @@ function activeSince(windowMs: number) {
 	return db
 		.select({ count: count() })
 		.from(userProfile)
-		.where(gte(userProfile.lastSeenAt, new Date(Date.now() - windowMs)));
+		.innerJoin(user, eq(user.id, userProfile.id))
+		.where(
+			and(
+				gte(userProfile.lastSeenAt, new Date(Date.now() - windowMs)),
+				ne(user.username, ADMIN_USERNAME),
+			),
+		);
 }
 
 export const Route = createFileRoute("/api/admin-stats")({
@@ -74,7 +80,9 @@ export const Route = createFileRoute("/api/admin-stats")({
 						active24h,
 						active7d,
 						active30d,
-						users,
+						users: users.map((u) =>
+							u.username === ADMIN_USERNAME ? { ...u, lastSeenAt: null } : u,
+						),
 					});
 				} catch (e) {
 					console.error("GET /api/admin-stats error:", e);

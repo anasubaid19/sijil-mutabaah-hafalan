@@ -287,7 +287,7 @@ function AdminPage() {
 											<th className="px-3 py-2 text-left">Email</th>
 											<th className="px-3 py-2 text-left">Peran</th>
 											<th className="px-3 py-2 text-left">Halaqah</th>
-											<th className="px-3 py-2 text-left">Status</th>
+											<th className="px-3 py-2 text-left">Terakhir Aktif</th>
 											<th className="px-3 py-2 text-left">Daftar</th>
 										</tr>
 									</thead>
@@ -300,7 +300,12 @@ function AdminPage() {
 												<td className="px-3 py-2.5 text-muted-foreground">
 													{i + 1}
 												</td>
-												<td className="px-3 py-2.5 font-medium">{u.name}</td>
+												<td className="px-3 py-2.5 font-medium">
+														<span className="inline-flex items-center gap-2 whitespace-nowrap">
+															{u.name}
+															{isOnline(u.lastSeenAt) && <OnlineBadge />}
+														</span>
+													</td>
 												<td className="px-3 py-2.5">@{u.username}</td>
 												<td className="px-3 py-2.5 text-muted-foreground">
 													{u.email}
@@ -312,6 +317,9 @@ function AdminPage() {
 												</td>
 												<td className="px-3 py-2.5 text-muted-foreground">
 													{u.halaqahName ?? "—"}
+												</td>
+												<td className="px-3 py-2.5 text-xs">
+													<LastSeen lastSeenAt={u.lastSeenAt} />
 												</td>
 												<td className="px-3 py-2.5 text-muted-foreground text-xs">
 													{new Date(`${u.createdAt}`).toLocaleDateString(
@@ -418,15 +426,16 @@ function isOnline(lastSeenAt: string | null): boolean {
 	);
 }
 
-function PresenceBadge({ lastSeenAt }: { lastSeenAt: string | null }) {
-	if (isOnline(lastSeenAt)) {
-		return (
-			<span className="inline-flex items-center gap-1.5 font-semibold text-system-green">
-				<span className="size-2 rounded-full bg-system-green" />
-				Online
-			</span>
-		);
-	}
+function OnlineBadge() {
+	return (
+		<span className="inline-flex items-center gap-1.5 rounded-full bg-system-green/15 px-2 py-0.5 text-xs font-semibold text-system-green">
+			<span aria-hidden="true" className="size-1.5 rounded-full bg-system-green" />
+			Online
+		</span>
+	);
+}
+
+function LastSeen({ lastSeenAt }: { lastSeenAt: string | null }) {
 	if (!lastSeenAt) return <span className="text-muted-foreground">—</span>;
 	return (
 		<span className="text-muted-foreground">

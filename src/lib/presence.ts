@@ -1,3 +1,5 @@
+/** Admin is left out of online/active stats and notifications. */
+export const ADMIN_USERNAME = "anasubaid19";
 export const HEARTBEAT_INTERVAL_MS = 60_000;
 /** A user counts as online if seen within this window. */
 export const ONLINE_WINDOW_MS = 2 * 60_000;

@@ -3,10 +3,8 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
 import { userProfile } from "@/lib/db/schema";
-import { RETURN_NOTIFY_GAP_MS } from "@/lib/presence";
+import { ADMIN_USERNAME, RETURN_NOTIFY_GAP_MS } from "@/lib/presence";
 import { sendTelegram } from "@/lib/telegram";
-
-const ADMIN_USERNAME = "anasubaid19";
 
 function plain(text: string): string {
 	return text.replace(/[*_`[\]]/g, "");
