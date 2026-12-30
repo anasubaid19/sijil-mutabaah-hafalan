@@ -3,14 +3,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-	BENEFITS,
-	DONATION_URL,
-	FAQS,
-	FEATURES,
-	STEPS,
-} from "./landing-content";
 import { DashboardPreview } from "./dashboard-preview";
+import { BENEFITS, FAQS, FEATURES, STEPS } from "./landing-content";
 import { SupportSection } from "./support-section";
 
 const CONTAINER = "mx-auto w-full max-w-6xl px-5 sm:px-8";
@@ -48,9 +42,15 @@ function LandingHeader() {
 		<header className="material-bar sticky top-0 z-40 border-b">
 			<nav
 				aria-label="Navigasi utama"
-				className={cn(CONTAINER, "flex h-16 items-center justify-between gap-4")}
+				className={cn(
+					CONTAINER,
+					"flex h-16 items-center justify-between gap-4",
+				)}
 			>
-				<Link to="/" className="flex min-h-11 items-center gap-2.5 text-headline">
+				<Link
+					to="/"
+					className="flex min-h-11 items-center gap-2.5 text-headline"
+				>
 					<img
 						src="/logo-sijil-v3.svg"
 						alt=""
@@ -83,16 +83,13 @@ function LandingHeader() {
 					</a>
 					<div className="flex items-center gap-1.5 sm:gap-2">
 						<a
-							href={DONATION_URL}
-							target="_blank"
-							rel="noopener noreferrer"
+							href="#dukungan"
 							className={cn(
 								buttonVariants({ size: "sm", variant: "outline" }),
 								"px-3 sm:px-3.5",
 							)}
 						>
 							Donasi
-							<span className="sr-only"> (membuka tab baru)</span>
 						</a>
 						<Link
 							to="/login"
@@ -231,10 +228,7 @@ function Benefits() {
 
 function Steps() {
 	return (
-		<section
-			aria-labelledby="mulai-heading"
-			className={cn(CONTAINER, "py-14")}
-		>
+		<section aria-labelledby="mulai-heading" className={cn(CONTAINER, "py-14")}>
 			<h2 id="mulai-heading" className="text-large-title">
 				Mulai dalam tiga langkah
 			</h2>
