@@ -189,7 +189,8 @@ export function lastOfType(
 ): SetoranData | null {
 	for (let i = setorans.length - 1; i >= 0; i--) {
 		const r = setorans[i];
-		if (type === "Ziyadah" ? r.type === "Ziyadah" : r.type.startsWith("Murajaah")) {
+		// Every non-Ziyadah type is a review (Sabqi, Muraja'ah, Murajaah …).
+		if ((r.type === "Ziyadah") === (type === "Ziyadah")) {
 			return r;
 		}
 	}

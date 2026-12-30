@@ -30,6 +30,21 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
 	{
+		id: "2026-12-30-riwayat-murajaah",
+		date: "2026-12-30",
+		title: "Lihat surah yang jarang dimurajaah",
+		items: [
+			{
+				kind: "Fitur baru",
+				text: "Halaman Murajaah kini menampilkan surah dan ayat yang paling lama tidak diulang, serta yang paling sering diulang, untuk tiap santri.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Saran ayat lanjutan murajaah sekarang juga memperhitungkan setoran jenis Sabqi dan Muraja'ah.",
+			},
+		],
+	},
+	{
 		id: "2026-11-05-pembaruan-tampilan-migrasi-dan-perbaikan",
 		date: "2026-11-05",
 		title: "Pembaruan tampilan, migrasi, dan perbaikan",

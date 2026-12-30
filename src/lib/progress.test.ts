@@ -1,5 +1,5 @@
-import { test, expect } from "bun:test";
-import { nextAfter, nextPositionFromList } from "./progress";
+import { describe, expect, test } from "bun:test";
+import { lastOfType, nextAfter, nextPositionFromList } from "./progress";
 
 test("nextAfter: plain surah, same-surah continuation and boundary rollover", () => {
 	expect(nextAfter({ type: "Ziyadah", surah: 1, ayatAwal: 1, ayatAkhir: 6 })).toEqual({
@@ -40,4 +40,13 @@ test("nextPositionFromList: picks newest of matching type only", () => {
 	expect(nextPositionFromList(list, "Ziyadah")).toEqual({ surah: 2, ayat: 11 });
 	expect(nextPositionFromList(list, "Murajaah"))
 		.toEqual({ surah: 2, ayat: 6 });
+});
+describe("lastOfType", () => {
+	test("treats Sabqi and Muraja'ah as murajaah", () => {
+		for (const type of ["Sabqi", "Muraja'ah", "Murajaah Fardi"]) {
+			const record = { type, surah: 67, ayatAwal: 1, ayatAkhir: 10 };
+			expect(lastOfType([record], "Murajaah")).toEqual(record);
+			expect(lastOfType([record], "Ziyadah")).toBeNull();
+		}
+	});
 });

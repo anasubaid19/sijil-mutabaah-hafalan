@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
+import { MurajaahInsight } from "@/components/murajaah-insight";
 import { MushafPanel } from "@/components/mushaf-panel";
 import { SetoranFormActions } from "@/components/setoran-form-actions";
 import { showSubmissionSuccess } from "@/components/submission-success-toast";
@@ -37,6 +38,7 @@ import {
 	nextAfter,
 	type SetoranData,
 } from "@/lib/progress";
+import type { AyatRange, ReviewRecord } from "@/lib/murajaah-stats";
 import { saveSetoran } from "@/lib/setoran-client";
 import { localDateString } from "@/lib/utils";
 
@@ -108,6 +110,8 @@ interface FormBodyProps {
 	acEndActive: number;
 	setAcEndActive: (v: number) => void;
 	setLintasAcEnd: (v: Surah[]) => void;
+	reviewRecords: ReviewRecord[] | null;
+	handleInsightPick: (surahName: string, range: AyatRange) => void;
 }
 
 function FormBody(props: FormBodyProps) {
@@ -162,6 +166,15 @@ function FormBody(props: FormBodyProps) {
 						</p>
 					</div>
 				</div>
+			)}
+
+			{props.reviewRecords && (
+				<MurajaahInsight
+					key={props.selectedSiswa}
+					records={props.reviewRecords}
+					today={localDateString()}
+					onPick={props.handleInsightPick}
+				/>
 			)}
 
 			<div className="space-y-2">
@@ -519,7 +532,8 @@ function MurajaahPage() {
 	const [lintasSampaiAyat, setLintasSampaiAyat] = useState("");
 	const [lintasAcEnd, setLintasAcEnd] = useState<Surah[]>([]);
 	const [lintasSampaiError, setLintasSampaiError] = useState("");
-	const [setoranList, setSetoranList] = useState<SetoranData[]>([]);
+	const [setoranList, setSetoranList] = useState<ReviewRecord[]>([]);
+	const [loadedFor, setLoadedFor] = useState("");
 	const [acActive, setAcActive] = useState(0);
 	const [acEndActive, setAcEndActive] = useState(0);
 
@@ -543,8 +557,9 @@ function MurajaahPage() {
 				if (r.ok) return r.json();
 				throw new Error();
 			})
-			.then((data: SetoranData[]) => {
+			.then((data: ReviewRecord[]) => {
 				setSetoranList(data);
+				setLoadedFor(selectedSiswa);
 				const next = nextPositionFromList(data, "Murajaah");
 				if (next) {
 					const s = SURAH_DATA.find((s) => s.number === next.surah);
@@ -554,6 +569,19 @@ function MurajaahPage() {
 			})
 			.catch(() => {});
 	}, [selectedSiswa]);
+
+	function handleInsightPick(surahName: string, [start, end]: AyatRange) {
+		setSurahA(surahName);
+		setDariAyat(String(start));
+		setSampaiAyat(String(end));
+		setDariAyatError("");
+		setSampaiAyatError("");
+		setLintasMode(false);
+		setLintasSurahEnd("");
+		setLintasSampaiAyat("");
+		setLintasSampaiError("");
+		document.getElementById("murajaah-surah-a")?.focus();
+	}
 
 	function handleSurahAChange(val: string) {
 		setSurahA(val);
@@ -709,6 +737,14 @@ function MurajaahPage() {
 			if (nextStudent) setSelectedSiswa(nextStudent.id);
 		} else {
 			prefillNextFrom(saved);
+			// Refresh the history panel with what the server actually stored.
+			fetch(`/api/setoran?siswaId=${savedStudentId}`)
+				.then((r) => {
+					if (r.ok) return r.json();
+					throw new Error();
+				})
+				.then(setSetoranList)
+				.catch(() => {});
 		}
 
 		showSubmissionSuccess({
@@ -829,6 +865,10 @@ function MurajaahPage() {
 		acEndActive,
 		setAcEndActive,
 		setLintasAcEnd,
+		// Only show history that belongs to the selected student.
+		reviewRecords:
+			selectedSiswa && loadedFor === selectedSiswa ? setoranList : null,
+		handleInsightPick,
 	};
 
 	return (
