@@ -5,24 +5,32 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BENEFITS, FAQS, FEATURES, STEPS } from "./landing-content";
 import { DashboardPreview } from "./dashboard-preview";
+import { SupportSection } from "./support-section";
 
 const CONTAINER = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
 export function LandingPage() {
 	return (
 		<div className="min-h-dvh">
+			<a
+				href="#konten"
+				className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-label focus:ring-2 focus:ring-ring"
+			>
+				Lewati ke konten
+			</a>
 			<LandingHeader />
-			<main>
+			<main id="konten" tabIndex={-1}>
 				<Hero />
 				<Features />
 				<Benefits />
 				<Steps />
 				<Faq />
 				<ClosingCta />
+				<SupportSection className={CONTAINER} />
 			</main>
 			<footer className="border-t py-8">
 				<p className={cn(CONTAINER, "text-footnote text-foreground/60")}>
-					Sijil Mutaba'ah — Tahsin &amp; Hifz Tracker
+					Sijil Mutaba'ah, pencatat tahsin dan hafalan Al-Quran
 				</p>
 			</footer>
 		</div>
@@ -102,16 +110,20 @@ function Hero() {
 				</p>
 				<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 					<Link to="/register" className={buttonVariants({ size: "xl" })}>
-						Buat akun ustadz
+						Mulai mencatat
 					</Link>
 					<Link
 						to="/login"
 						search={{ tab: "orangtua" }}
 						className={buttonVariants({ size: "xl", variant: "outline" })}
 					>
-						Saya orang tua
+						Pantau dengan ID Siswa
 					</Link>
 				</div>
+				<p className="mt-3 text-footnote text-foreground/60">
+					Orang tua yang ingin mencatat sendiri hafalan anaknya, pilih "Mulai
+					mencatat".
+				</p>
 			</div>
 			<div className="mt-14">
 				<DashboardPreview />
@@ -258,7 +270,7 @@ function ClosingCta() {
 		<section aria-labelledby="cta-heading" className={cn(CONTAINER, "py-14")}>
 			<div className="rounded-[1.75rem] bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12">
 				<h2 id="cta-heading" className="text-large-title">
-					Mulai catat hafalan halaqah Anda
+					Mulai catat hafalan hari ini
 				</h2>
 				<div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
 					<Link
@@ -268,7 +280,7 @@ function ClosingCta() {
 							"bg-white text-black hover:bg-white/90",
 						)}
 					>
-						Buat akun ustadz
+						Buat akun
 					</Link>
 					<Link
 						to="/login"

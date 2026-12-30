@@ -62,12 +62,12 @@ export const FEATURES: readonly Feature[] = [
 
 export const STEPS: readonly { title: string; description: string }[] = [
 	{
-		title: "Buat akun ustadz",
-		description: "Daftar dengan username dan email, lalu isi nama halaqah.",
+		title: "Buat akun",
+		description: "Ustadz maupun orang tua mendaftar dengan username dan email.",
 	},
 	{
-		title: "Tambahkan santri",
-		description: "Masukkan posisi hafalan dan target masing-masing santri.",
+		title: "Tambahkan santri atau anak",
+		description: "Masukkan posisi hafalan dan target masing-masing.",
 	},
 	{
 		title: "Catat setoran",
@@ -90,7 +90,7 @@ export const BENEFITS: readonly { audience: string; points: string[] }[] = [
 		points: [
 			"Tahu apa yang disetorkan anak dan bagaimana nilainya",
 			"Melihat kehadiran dan progres menuju target",
-			"Cukup memakai ID Siswa, tanpa membuat akun",
+			"Melihat cukup dengan ID Siswa; mencatat sendiri cukup buat akun",
 		],
 	},
 ];
@@ -102,13 +102,23 @@ export const FAQS: readonly { question: string; answer: string }[] = [
 			"Aplikasi web untuk mencatat dan memantau tahsin serta hafalan Al-Quran di halaqah: setoran, penilaian, presensi, dan laporan dalam satu tempat.",
 	},
 	{
+		question: "Apakah Sijil berbayar?",
+		answer:
+			"In syaa Allah gratis. Kalau ingin ikut membantu biaya server dan pengembangan, ada tautan donasi di bagian bawah halaman ini.",
+	},
+	{
 		question: "Apakah perlu memasang aplikasi?",
 		answer:
 			"Tidak wajib. Sijil berjalan di browser, dan bisa ditambahkan ke layar utama ponsel bila ingin dibuka seperti aplikasi.",
 	},
 	{
-		question: "Bagaimana orang tua masuk?",
+		question: "Bisakah orang tua mencatat hafalan anak sendiri?",
 		answer:
-			"Pilih tab Orang Tua di halaman masuk, lalu isi ID Siswa yang diberikan ustadz pembimbing.",
+			"Bisa. Buat akun, lalu tambahkan nama anak Anda; tidak perlu ID dari siapa pun. Catatan di akun Anda terpisah dari catatan ustadz.",
+	},
+	{
+		question: "Bagaimana melihat catatan dari ustadz?",
+		answer:
+			"Pilih tab Pantau Anak di halaman masuk, lalu isi ID Siswa yang diberikan ustadz pembimbing.",
 	},
 ];

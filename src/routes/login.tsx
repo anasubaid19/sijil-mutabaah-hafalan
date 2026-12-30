@@ -111,7 +111,7 @@ function LoginPage() {
 								: "text-muted-foreground hover:text-foreground"
 						}`}
 					>
-						Ustadz / Musyrif
+						Catat Hafalan
 					</button>
 					<button
 						type="button"
@@ -126,7 +126,7 @@ function LoginPage() {
 								: "text-muted-foreground hover:text-foreground"
 						}`}
 					>
-						Orang Tua
+						Pantau Anak
 					</button>
 				</div>
 
@@ -233,7 +233,7 @@ function LoginPage() {
 								Baru di Sijil Mutaba'ah?
 							</p>
 							<p className="mt-1 text-[0.8125rem] text-muted-foreground">
-								Buat akun ustadz untuk mulai mencatat hafalan santri.
+								Buat akun untuk mencatat hafalan, baik sebagai ustadz maupun orang tua.
 							</p>
 							<Link
 								to="/register"
@@ -247,9 +247,19 @@ function LoginPage() {
 						</div>
 					</section>
 				) : (
-					<p className="text-center text-[0.8125rem] text-muted-foreground">
-						Belum punya ID Siswa? Minta kepada ustadz pembimbing anak Anda.
-					</p>
+					<div className="space-y-2 rounded-[1rem] bg-primary/[0.06] p-4 text-center text-[0.8125rem] ring-1 ring-primary/15">
+						<p className="text-muted-foreground">
+							Tab ini untuk melihat catatan dari ustadz. ID Siswa diminta kepada
+							ustadz pembimbing anak Anda.
+						</p>
+						<p className="font-medium text-foreground">
+							Ingin menyimak dan mencatat hafalan anak sendiri di rumah?{" "}
+							<Link to="/register" className="text-primary underline">
+								Buat akun
+							</Link>
+							, lalu tambahkan nama anak Anda. Tidak perlu ID dari siapa pun.
+						</p>
+					</div>
 				)}
 			</div>
 		</div>
