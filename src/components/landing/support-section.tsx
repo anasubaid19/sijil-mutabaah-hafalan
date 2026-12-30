@@ -1,7 +1,6 @@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const DONATION_URL = "https://trakteer.id/m_anas_ubaidillah/gift";
+import { DONATION_URL } from "./landing-content";
 
 export function SupportSection({ className }: { className?: string }) {
 	return (

@@ -122,3 +122,5 @@ export const FAQS: readonly { question: string; answer: string }[] = [
 			"Pilih tab Pantau Anak di halaman masuk, lalu isi ID Siswa yang diberikan ustadz pembimbing.",
 	},
 ];
+
+export const DONATION_URL = "https://trakteer.id/m_anas_ubaidillah/gift";

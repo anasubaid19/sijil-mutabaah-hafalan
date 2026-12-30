@@ -3,7 +3,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BENEFITS, FAQS, FEATURES, STEPS } from "./landing-content";
+import {
+	BENEFITS,
+	DONATION_URL,
+	FAQS,
+	FEATURES,
+	STEPS,
+} from "./landing-content";
 import { DashboardPreview } from "./dashboard-preview";
 import { SupportSection } from "./support-section";
 
@@ -44,7 +50,7 @@ function LandingHeader() {
 				aria-label="Navigasi utama"
 				className={cn(CONTAINER, "flex h-16 items-center justify-between gap-4")}
 			>
-				<Link to="/" className="flex items-center gap-2.5 text-headline">
+				<Link to="/" className="flex min-h-11 items-center gap-2.5 text-headline">
 					<img
 						src="/logo-sijil-v3.svg"
 						alt=""
@@ -52,7 +58,9 @@ function LandingHeader() {
 						height={32}
 						className="size-8 outline-none"
 					/>
-					Sijil Mutaba'ah
+					<span className="sr-only whitespace-nowrap min-[375px]:not-sr-only">
+						Sijil Mutaba'ah
+					</span>
 				</Link>
 				<div className="flex items-center gap-6">
 					<a
@@ -73,9 +81,26 @@ function LandingHeader() {
 					>
 						Tanya jawab
 					</a>
-					<Link to="/login" className={buttonVariants({ size: "sm" })}>
-						Masuk
-					</Link>
+					<div className="flex items-center gap-1.5 sm:gap-2">
+						<a
+							href={DONATION_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							className={cn(
+								buttonVariants({ size: "sm", variant: "outline" }),
+								"px-3 sm:px-3.5",
+							)}
+						>
+							Donasi
+							<span className="sr-only"> (membuka tab baru)</span>
+						</a>
+						<Link
+							to="/login"
+							className={cn(buttonVariants({ size: "sm" }), "px-3 sm:px-3.5")}
+						>
+							Masuk
+						</Link>
+					</div>
 				</div>
 			</nav>
 		</header>
