@@ -5,13 +5,18 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
 
+type LoginTab = "ustadz" | "orangtua";
+
 export const Route = createFileRoute("/login")({
+	validateSearch: (search: Record<string, unknown>): { tab?: LoginTab } =>
+		search.tab === "orangtua" ? { tab: "orangtua" } : {},
 	component: LoginPage,
 });
 
 function LoginPage() {
 	const navigate = useNavigate();
-	const [tab, setTab] = useState<"ustadz" | "orangtua">("ustadz");
+	const { tab: initialTab } = Route.useSearch();
+	const [tab, setTab] = useState<LoginTab>(initialTab ?? "ustadz");
 
 	// Ustadz login
 	const [username, setUsername] = useState("");
@@ -74,11 +79,13 @@ function LoginPage() {
 		<div className="flex min-h-dvh items-center justify-center p-4">
 			<div className="w-full max-w-md space-y-6 rounded-[1.5rem] bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
 				<div className="flex flex-col items-center gap-2.5">
-					<img
-						src="/logo-sijil-v3.svg"
-						alt="Sijil"
-						className="size-14 outline-none"
-					/>
+					<Link to="/" aria-label="Kembali ke beranda">
+						<img
+							src="/logo-sijil-v3.svg"
+							alt=""
+							className="size-14 outline-none"
+						/>
+					</Link>
 					<h1 className="text-title">Sijil Mutaba'ah</h1>
 					<p className="text-center text-[0.9375rem] text-muted-foreground">
 						Masuk atau buat akun untuk melacak hafalan
