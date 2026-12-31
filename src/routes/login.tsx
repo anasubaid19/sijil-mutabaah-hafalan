@@ -77,7 +77,7 @@ function LoginPage() {
 
 	return (
 		<div className="flex min-h-dvh items-center justify-center p-4">
-			<div className="w-full max-w-md space-y-6 rounded-[1.5rem] bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
+			<div className="w-full max-w-md space-y-6 rounded-lg bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
 				<div className="flex flex-col items-center gap-2.5">
 					<Link to="/" aria-label="Kembali ke beranda">
 						<img
@@ -94,7 +94,7 @@ function LoginPage() {
 
 				{/* Tab Switcher */}
 				<div
-					className="flex rounded-[0.625rem] bg-secondary/80 p-[3px]"
+					className="flex rounded-lg bg-secondary/80 p-[3px]"
 					role="group"
 					aria-label="Jenis akun"
 				>
@@ -105,7 +105,7 @@ function LoginPage() {
 							setTab("ustadz");
 							setError("");
 						}}
-						className={`min-h-11 flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+						className={`min-h-11 flex-1 rounded-md py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
 							tab === "ustadz"
 								? "bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 								: "text-muted-foreground hover:text-foreground"
@@ -120,7 +120,7 @@ function LoginPage() {
 							setTab("orangtua");
 							setError("");
 						}}
-						className={`min-h-11 flex-1 rounded-[0.5rem] py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
+						className={`min-h-11 flex-1 rounded-md py-2 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] ${
 							tab === "orangtua"
 								? "bg-card text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 								: "text-muted-foreground hover:text-foreground"
@@ -225,7 +225,7 @@ function LoginPage() {
 							</span>
 							<span className="h-px flex-1 bg-border" />
 						</div>
-						<div className="rounded-[1rem] bg-primary/[0.06] p-4 text-center ring-1 ring-primary/15">
+						<div className="rounded-lg bg-primary/[0.06] p-4 text-center ring-1 ring-primary/15">
 							<p
 								id="signup-heading"
 								className="text-[0.9375rem] font-semibold text-foreground"
@@ -247,7 +247,7 @@ function LoginPage() {
 						</div>
 					</section>
 				) : (
-					<div className="space-y-2 rounded-[1rem] bg-primary/[0.06] p-4 text-center text-[0.8125rem] ring-1 ring-primary/15">
+					<div className="space-y-2 rounded-lg bg-primary/[0.06] p-4 text-center text-[0.8125rem] ring-1 ring-primary/15">
 						<p className="text-muted-foreground">
 							Tab ini untuk melihat catatan dari ustadz. ID Siswa diminta kepada
 							ustadz pembimbing anak Anda.

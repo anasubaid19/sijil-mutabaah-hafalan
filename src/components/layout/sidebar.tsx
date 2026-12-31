@@ -84,7 +84,7 @@ export function AppSidebar() {
 						<img
 							src="/logo-sijil-v3.svg"
 							alt=""
-							className="size-8 rounded-[0.625rem]"
+							className="size-8 rounded-lg"
 						/>
 						<div className="flex min-w-0 flex-col">
 							<span className="truncate text-[0.9375rem] font-semibold leading-tight tracking-[-0.015em]">

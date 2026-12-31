@@ -65,7 +65,7 @@ export function Header({ title }: HeaderProps) {
 					<img
 						src="/logo-sijil-v3.svg"
 						alt=""
-						className="size-7 shrink-0 rounded-[0.5rem]"
+						className="size-7 shrink-0 rounded-md"
 					/>
 					<span className="truncate text-[1.0625rem] font-semibold tracking-[-0.02em]">
 						{title}

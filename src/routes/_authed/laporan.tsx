@@ -345,7 +345,7 @@ function LaporanPage() {
 				</div>
 				<div className="ml-auto flex items-center gap-2">
 					<div
-						className="flex rounded-[0.625rem] bg-secondary/80 p-[3px]"
+						className="flex rounded-lg bg-secondary/80 p-[3px]"
 						role="group"
 						aria-label="Tampilan laporan"
 					>
@@ -353,7 +353,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("grid")}
 							aria-pressed={view === "grid"}
-							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
+							className={`min-h-11 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "grid"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -365,7 +365,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("list")}
 							aria-pressed={view === "list"}
-							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
+							className={`min-h-11 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "list"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -420,13 +420,13 @@ function LaporanPage() {
 					onChange={(e) => setStudentSearch(e.target.value)}
 					className="w-full sm:max-w-[240px]"
 				/>
-				<div className="flex w-full rounded-[0.625rem] bg-secondary/80 p-[3px] sm:w-auto">
+				<div className="flex w-full rounded-lg bg-secondary/80 p-[3px] sm:w-auto">
 					{(["progres", "nama", "setoran"] as const).map((key) => (
 						<button
 							key={key}
 							type="button"
 							onClick={() => setStudentSort(key)}
-							className={`min-h-11 flex-1 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:flex-none ${
+							className={`min-h-11 flex-1 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:flex-none ${
 								studentSort === key
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -443,7 +443,7 @@ function LaporanPage() {
 			</div>
 
 			{/* Student Cards */}
-			<div className="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 print:hidden">
+			<div className="grid gap-3 print:hidden grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))]">
 				{siswaList
 					.filter((s) =>
 						s.nama.toLowerCase().includes(studentSearch.toLowerCase()),
@@ -630,7 +630,7 @@ function LaporanPage() {
 			</div>
 
 			{/* Charts Row */}
-			<div className="grid gap-4 md:grid-cols-2">
+			<div className="grid gap-4 lg:grid-cols-2">
 				{/* Pie Chart */}
 				<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 					<h3 className="mb-4 text-base font-semibold">Status Bulan Ini</h3>
@@ -658,7 +658,7 @@ function LaporanPage() {
 							Belum ada data
 						</p>
 					)}
-					<div className="mt-2 flex justify-center gap-4">
+					<div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
 						{pieData.map((d, i) => (
 							<div key={d.name} className="flex items-center gap-2">
 								<div
@@ -712,7 +712,7 @@ function LaporanPage() {
 				</h3>
 				{filteredSetoran.length > 0 ? (
 					view === "grid" ? (
-						<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
 							{filteredSetoran
 								.sort((a, b) => b.tanggal.localeCompare(a.tanggal))
 								.slice(0, riwayatPage * RIWAYAT_PER_PAGE)
