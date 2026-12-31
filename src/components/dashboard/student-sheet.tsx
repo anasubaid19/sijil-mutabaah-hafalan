@@ -1,6 +1,7 @@
 import { ArrowRight01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
+import { MAP_HASH } from "@/components/hafalan-map-section";
 import {
 	Sheet,
 	SheetClose,
@@ -127,6 +128,7 @@ export function StudentSheet({
 					<Link
 						to="/murajaah"
 						search={{ siswa: student.id }}
+						hash={MAP_HASH}
 						className="flex min-h-11 items-center justify-center rounded-lg text-[0.9375rem] font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary"
 					>
 						Lihat riwayat dan peta hafalan

@@ -122,7 +122,8 @@ export function HafalanMap({ records, juzAwal, today, onPick }: Props) {
 							className={`flex justify-center ${
 								label === juz
 									? "font-bold text-foreground"
-									: label === 1 || label % 5 === 0
+									: (label === 1 || label % 5 === 0) &&
+											Math.abs(label - juz) > 1
 										? ""
 										: "invisible sm:visible"
 							}`}

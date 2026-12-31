@@ -6,6 +6,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { MAP_HASH } from "@/components/hafalan-map-section";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -168,7 +169,16 @@ function StudentRow({
 	return (
 		<li className={cn(COLUMNS, "min-h-[3.1875rem] py-1.5")}>
 			<div className="min-w-0">
-				<p className="truncate text-[0.9375rem] leading-5 font-medium">{nama}</p>
+				<Link
+					to="/murajaah"
+					search={{ siswa: id }}
+					hash={MAP_HASH}
+					title="Lihat peta hafalan"
+					className="block w-fit max-w-full truncate rounded-sm text-[0.9375rem] leading-5 font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+				>
+					{nama}
+					<span className="sr-only">, lihat peta hafalan</span>
+				</Link>
 				<p className="truncate text-[0.8125rem] leading-[1.125rem] text-dash-muted">
 					{last ? (
 						<>

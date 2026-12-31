@@ -1,9 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { APP_ICONS } from "@/components/app-icons";
-import { HafalanMap } from "@/components/hafalan-map";
+import { HafalanMapSection, MAP_HASH } from "@/components/hafalan-map-section";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
 import { MurajaahInsight } from "@/components/murajaah-insight";
@@ -115,6 +115,8 @@ interface FormBodyProps {
 	setAcEndActive: (v: number) => void;
 	setLintasAcEnd: (v: Surah[]) => void;
 	reviewRecords: MapRecord[] | null;
+	/** True when a link asked to see this student's map. */
+	revealMap: boolean;
 	handleInsightPick: (surahName: string, range: AyatRange) => void;
 }
 
@@ -182,20 +184,14 @@ function FormBody(props: FormBodyProps) {
 			)}
 
 			{props.reviewRecords && (
-				<details className="rounded-xl bg-muted/50">
-					<summary className="flex min-h-11 cursor-pointer items-center px-4 py-2.5 text-sm font-semibold">
-						Peta hafalan per halaman
-					</summary>
-					<div className="px-4 pb-4">
-						<HafalanMap
-							key={props.selectedSiswa}
-							records={props.reviewRecords}
-							juzAwal={props.selectedSiswaData?.juzAwal ?? []}
-							today={localDateString()}
-							onPick={props.handleInsightPick}
-						/>
-					</div>
-				</details>
+				<HafalanMapSection
+					key={props.selectedSiswa}
+					revealed={props.revealMap}
+					records={props.reviewRecords}
+					juzAwal={props.selectedSiswaData?.juzAwal ?? []}
+					today={localDateString()}
+					onPick={props.handleInsightPick}
+				/>
 			)}
 
 			<div className="space-y-2">
@@ -524,6 +520,7 @@ function MurajaahPage() {
 	const desktopLayout = useMediaQuery("(min-width: 1024px)");
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
 	const { siswa: siswaFromSearch, kembali } = Route.useSearch();
+	const hash = useLocation({ select: (location) => location.hash });
 	const [selectedSiswa, setSelectedSiswa] = useState(siswaFromSearch ?? "");
 	const [tanggal, setTanggal] = useState(localDateString());
 	const [jenis, setJenis] = useState("Murajaah Fardi");
@@ -898,6 +895,7 @@ function MurajaahPage() {
 		// Only show history that belongs to the selected student.
 		reviewRecords:
 			selectedSiswa && loadedFor === selectedSiswa ? setoranList : null,
+		revealMap: hash === MAP_HASH && selectedSiswa === siswaFromSearch,
 		handleInsightPick,
 	};
 
