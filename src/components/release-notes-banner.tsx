@@ -77,7 +77,7 @@ export function ReleaseNotesBanner() {
 					onClick={() => setExpanded((v) => !v)}
 					aria-expanded={expanded}
 					aria-controls="release-notes-detail"
-					className="inline-flex min-h-11 shrink-0 items-center rounded-[0.5rem] px-3 text-[0.8125rem] font-medium underline-offset-2 hover:bg-info/15 hover:underline sm:min-h-8 sm:px-2"
+					className="inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-[0.8125rem] font-medium underline-offset-2 hover:bg-info/15 hover:underline sm:min-h-8 sm:px-2"
 				>
 					{expanded ? "Tutup detail" : "Selengkapnya"}
 				</button>

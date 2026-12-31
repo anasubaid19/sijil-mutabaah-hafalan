@@ -6,6 +6,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { GRADE_COLORS } from "@/lib/grades";
 import { calcProgress, getSurahName } from "@/lib/progress";
 import { localMonthString } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ interface Siswa {
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string | null;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -37,12 +39,6 @@ interface StudentModalProps {
 	siswa: Siswa | null;
 	setoranList: Setoran[];
 }
-
-const STATUS_COLORS: Record<string, string> = {
-	Lancar: "bg-system-green/15 text-system-green",
-	"Mulai Lancar": "bg-system-orange/15 text-system-orange",
-	"Tidak Lancar": "bg-system-red/15 text-system-red",
-};
 
 const AVATAR_COLORS: Record<string, string[]> = {
 	a: ["#f0fdf4", "#166534"],
@@ -138,7 +134,7 @@ export function StudentModal({
 									</div>
 									<span
 										className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
-											STATUS_COLORS[r.status] ?? ""
+											GRADE_COLORS[r.status] ?? ""
 										}`}
 									>
 										{r.status}

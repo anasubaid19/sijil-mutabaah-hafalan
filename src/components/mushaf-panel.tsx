@@ -8,6 +8,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { JUZ_START_PAGES, juzForPage, TOTAL_PAGES } from "@/lib/mushaf-pages";
 import { SURAH_DATA } from "@/lib/surah-data";
 
 interface MushafPanelProps {
@@ -32,29 +33,14 @@ interface AyahRef {
 	ayat: number;
 }
 
-const TOTAL_PAGES = 604;
 const SVG_BASE = "https://api.islamic.app/v1/mushaf/page";
 const ZOOM_MIN = 60;
 const ZOOM_MAX = 200;
 const ZOOM_STEP = 20;
 const SWIPE_MIN_PX = 60;
 
-// First page of each juz in the 604-page Madinah mushaf.
-const JUZ_START_PAGES = [
-	1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322,
-	342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
-];
-
 function clampPage(p: number): number {
 	return Math.min(TOTAL_PAGES, Math.max(1, p));
-}
-
-function juzForPage(page: number): number {
-	let juz = 1;
-	JUZ_START_PAGES.forEach((start, i) => {
-		if (start <= page) juz = i + 1;
-	});
-	return juz;
 }
 
 function surahNamesForPage(page: number): string {
@@ -299,14 +285,14 @@ export function MushafPanel({
 	const juz = juzForPage(page);
 	const surahNames = surahNamesForPage(page);
 	const iconBtn =
-		"inline-flex size-11 shrink-0 items-center justify-center rounded-[0.625rem] sm:size-9 text-foreground transition-colors hover:bg-accent active:scale-95 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
+		"inline-flex size-11 shrink-0 items-center justify-center rounded-lg sm:size-9 text-foreground transition-colors hover:bg-accent active:scale-95 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
 	const selectCls =
-		"h-11 min-w-0 rounded-[0.5rem] border border-border sm:h-8 bg-background px-2 text-[0.8125rem] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
+		"h-11 min-w-0 rounded-md border border-border sm:h-8 bg-background px-2 text-[0.8125rem] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25";
 
 	return (
 		<section
 			aria-label="Mushaf Al-Quran"
-			className="mt-3 flex flex-col overflow-hidden rounded-[1rem] border bg-card"
+			className="mt-3 flex flex-col overflow-hidden rounded-lg border bg-card"
 		>
 			{/* Page header: next is on the left, as in a printed mushaf */}
 			<header className="flex items-center gap-1 border-b px-2 py-2">
@@ -407,7 +393,7 @@ export function MushafPanel({
 					))}
 				</select>
 				<div
-					className="flex items-center rounded-[0.5rem] border border-border bg-background"
+					className="flex items-center rounded-md border border-border bg-background"
 					role="group"
 					aria-label="Ukuran teks"
 				>
@@ -415,7 +401,7 @@ export function MushafPanel({
 						type="button"
 						onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))}
 						disabled={zoom <= ZOOM_MIN}
-						className="inline-flex size-11 items-center justify-center rounded-l-[0.5rem] hover:bg-accent disabled:opacity-30 sm:size-8"
+						className="inline-flex size-11 items-center justify-center rounded-l-md hover:bg-accent disabled:opacity-30 sm:size-8"
 						aria-label="Perkecil"
 					>
 						<HugeiconsIcon icon={MinusSignIcon} className="size-3.5" />
@@ -432,7 +418,7 @@ export function MushafPanel({
 						type="button"
 						onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))}
 						disabled={zoom >= ZOOM_MAX}
-						className="inline-flex size-11 items-center justify-center rounded-r-[0.5rem] hover:bg-accent disabled:opacity-30 sm:size-8"
+						className="inline-flex size-11 items-center justify-center rounded-r-md hover:bg-accent disabled:opacity-30 sm:size-8"
 						aria-label="Perbesar"
 					>
 						<HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />

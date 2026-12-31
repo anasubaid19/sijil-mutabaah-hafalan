@@ -27,6 +27,7 @@ import { Route as ApiAdminConfigRouteImport } from './routes/api/admin-config'
 import { Route as ApiAdminStatsRouteImport } from './routes/api/admin-stats'
 import { Route as ApiAppBannerRouteImport } from './routes/api/app-banner'
 import { Route as ApiBugReportRouteImport } from './routes/api/bug-report'
+import { Route as ApiDashboardRouteImport } from './routes/api/dashboard'
 import { Route as ApiExportPdfRouteImport } from './routes/api/export-pdf'
 import { Route as ApiExportPresensiRouteImport } from './routes/api/export-presensi'
 import { Route as ApiParentAuthRouteImport } from './routes/api/parent-auth'
@@ -130,6 +131,11 @@ const ApiBugReportRoute = ApiBugReportRouteImport.update({
   path: '/api/bug-report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDashboardRoute = ApiDashboardRouteImport.update({
+  id: '/api/dashboard',
+  path: '/api/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiExportPdfRoute = ApiExportPdfRouteImport.update({
   id: '/api/export-pdf',
   path: '/api/export-pdf',
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/api/admin-stats': typeof ApiAdminStatsRoute
   '/api/app-banner': typeof ApiAppBannerRoute
   '/api/bug-report': typeof ApiBugReportRoute
+  '/api/dashboard': typeof ApiDashboardRoute
   '/api/export-pdf': typeof ApiExportPdfRoute
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/api/admin-stats': typeof ApiAdminStatsRoute
   '/api/app-banner': typeof ApiAppBannerRoute
   '/api/bug-report': typeof ApiBugReportRoute
+  '/api/dashboard': typeof ApiDashboardRoute
   '/api/export-pdf': typeof ApiExportPdfRoute
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/api/admin-stats': typeof ApiAdminStatsRoute
   '/api/app-banner': typeof ApiAppBannerRoute
   '/api/bug-report': typeof ApiBugReportRoute
+  '/api/dashboard': typeof ApiDashboardRoute
   '/api/export-pdf': typeof ApiExportPdfRoute
   '/api/export-presensi': typeof ApiExportPresensiRoute
   '/api/parent-auth': typeof ApiParentAuthRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/api/admin-stats'
     | '/api/app-banner'
     | '/api/bug-report'
+    | '/api/dashboard'
     | '/api/export-pdf'
     | '/api/export-presensi'
     | '/api/parent-auth'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/api/admin-stats'
     | '/api/app-banner'
     | '/api/bug-report'
+    | '/api/dashboard'
     | '/api/export-pdf'
     | '/api/export-presensi'
     | '/api/parent-auth'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/api/admin-stats'
     | '/api/app-banner'
     | '/api/bug-report'
+    | '/api/dashboard'
     | '/api/export-pdf'
     | '/api/export-presensi'
     | '/api/parent-auth'
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   ApiAdminStatsRoute: typeof ApiAdminStatsRoute
   ApiAppBannerRoute: typeof ApiAppBannerRoute
   ApiBugReportRoute: typeof ApiBugReportRoute
+  ApiDashboardRoute: typeof ApiDashboardRoute
   ApiExportPdfRoute: typeof ApiExportPdfRoute
   ApiExportPresensiRoute: typeof ApiExportPresensiRoute
   ApiParentAuthRoute: typeof ApiParentAuthRoute
@@ -547,6 +560,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBugReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/dashboard': {
+      id: '/api/dashboard'
+      path: '/api/dashboard'
+      fullPath: '/api/dashboard'
+      preLoaderRoute: typeof ApiDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/export-pdf': {
       id: '/api/export-pdf'
       path: '/api/export-pdf'
@@ -678,6 +698,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminStatsRoute: ApiAdminStatsRoute,
   ApiAppBannerRoute: ApiAppBannerRoute,
   ApiBugReportRoute: ApiBugReportRoute,
+  ApiDashboardRoute: ApiDashboardRoute,
   ApiExportPdfRoute: ApiExportPdfRoute,
   ApiExportPresensiRoute: ApiExportPresensiRoute,
   ApiParentAuthRoute: ApiParentAuthRoute,

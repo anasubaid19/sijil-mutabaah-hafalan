@@ -1,8 +1,8 @@
-import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { APP_ICONS } from "@/components/app-icons";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
 import { MushafPanel } from "@/components/mushaf-panel";
@@ -31,6 +31,7 @@ import {
 	validateAyat,
 	juzLabel,
 } from "@/lib/surah-data";
+import { announceSaved, parseSetoranFormSearch } from "@/lib/saved-setoran";
 import { saveSetoran } from "@/lib/setoran-client";
 import { localDateString } from "@/lib/utils";
 import {
@@ -45,8 +46,7 @@ interface Siswa {
 }
 
 export const Route = createFileRoute("/_authed/ziyadah")({
-	validateSearch: (search: Record<string, unknown>): { siswa?: string } =>
-		typeof search.siswa === "string" ? { siswa: search.siswa } : {},
+	validateSearch: parseSetoranFormSearch,
 	component: ZiyadahPage,
 });
 
@@ -384,7 +384,7 @@ function FormBody(props: FormBodyProps) {
 							: props.setMushafMobileOpen(true)
 					}
 				>
-					<HugeiconsIcon icon={BookOpen01Icon} className="w-4 h-4 mr-1.5" />
+					<HugeiconsIcon icon={APP_ICONS.mushaf} className="w-4 h-4 mr-1.5" />
 					{props.mushafOpen ? "Tutup Mushaf" : "Buka Mushaf"}
 				</Button>
 				<Button
@@ -431,7 +431,7 @@ function ZiyadahPage() {
 	const navigate = useNavigate();
 	const desktopLayout = useMediaQuery("(min-width: 1024px)");
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
-	const { siswa: siswaFromSearch } = Route.useSearch();
+	const { siswa: siswaFromSearch, kembali } = Route.useSearch();
 	const [selectedSiswa, setSelectedSiswa] = useState(siswaFromSearch ?? "");
 	const [tanggal, setTanggal] = useState(localDateString());
 	const [surahA, setSurahA] = useState("");
@@ -470,7 +470,7 @@ function ZiyadahPage() {
 				throw new Error();
 			})
 			.then(setSiswaList)
-			.catch(() => {});
+			.catch(() => toast.error("Daftar siswa gagal dimuat. Periksa koneksi dan muat ulang."));
 	}, []);
 
 	useEffect(() => {
@@ -488,7 +488,7 @@ function ZiyadahPage() {
 					setDariAyat(String(next.ayat));
 				}
 			})
-			.catch(() => {});
+			.catch(() => toast.error("Riwayat setoran gagal dimuat. Periksa ayat awal sebelum menyimpan."));
 	}, [selectedSiswa]);
 
 	function handleSurahAChange(val: string) {
@@ -641,6 +641,12 @@ function ZiyadahPage() {
 		const savedStudentName =
 			siswaList.find((student) => student.id === savedStudentId)?.nama ?? "siswa";
 
+		if (kembali === "beranda" && !advanceStudent) {
+			announceSaved(savedStudentName);
+			navigate({ to: "/dashboard" });
+			return;
+		}
+
 		resetForm();
 		if (advanceStudent && siswaList.length > 1) {
 			const currentIndex = siswaList.findIndex(
@@ -747,7 +753,10 @@ function ZiyadahPage() {
 		setCatatan,
 		loading,
 		handleSubmit,
-		onCancel: resetForm,
+		onCancel:
+			kembali === "beranda"
+				? () => navigate({ to: "/dashboard" })
+				: resetForm,
 		mushafOpen,
 		setMushafOpen,
 		setMushafMobileOpen,

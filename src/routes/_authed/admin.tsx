@@ -1,15 +1,12 @@
-import {
-	BookOpen,
-	CalendarCheck,
-	Clock,
-	Group01Icon,
-} from "@hugeicons/core-free-icons";
+import { TeacherIcon, UserGroup02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/start-server-core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { APP_ICONS } from "@/components/app-icons";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -69,6 +66,7 @@ export const Route = createFileRoute("/_authed/admin")({
 function AdminPage() {
 	const [stats, setStats] = useState<Stats | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 
 	const [configOpen, setConfigOpen] = useState(false);
 	const [botToken, setBotToken] = useState("");
@@ -87,6 +85,7 @@ function AdminPage() {
 					fetch("/api/admin-stats"),
 					fetch("/api/admin-config"),
 				]);
+				if (!statsRes.ok || !configRes.ok) throw new Error("load failed");
 				if (statsRes.ok) setStats(await statsRes.json());
 				if (configRes.ok) {
 					const cfg = await configRes.json();
@@ -99,7 +98,9 @@ function AdminPage() {
 						setConfigOpen(true);
 					}
 				}
-			} catch {}
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -127,7 +128,9 @@ function AdminPage() {
 				}
 				onlineIdsRef.current = nowIds;
 				setStats(next);
-			} catch {}
+			} catch {
+				// Background refresh: keep the last numbers and try again on the next round.
+			}
 		}
 		const id = setInterval(poll, STATS_POLL_MS);
 		return () => clearInterval(id);
@@ -199,6 +202,8 @@ function AdminPage() {
 			</div>
 		);
 	}
+	if (loadError) return <LoadError />;
+
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6">
@@ -222,25 +227,25 @@ function AdminPage() {
 				<>
 					<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Total Pengguna"
 							value={stats.totalUsers}
 							color="text-primary"
 						/>
 						<StatCard
-							icon={BookOpen}
+							icon={TeacherIcon}
 							label="Total Musyrif"
 							value={stats.totalMusyrif}
 							color="text-system-blue"
 						/>
 						<StatCard
-							icon={CalendarCheck}
+							icon={APP_ICONS.siswa}
 							label="Total Siswa"
 							value={stats.totalSiswa}
 							color="text-system-green"
 						/>
 						<StatCard
-							icon={Clock}
+							icon={APP_ICONS.ziyadah}
 							label="Total Setoran"
 							value={stats.totalSetoran}
 							color="text-system-orange"
@@ -249,25 +254,25 @@ function AdminPage() {
 
 					<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Online Sekarang"
 							value={stats.onlineNow}
 							color="text-system-green"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 24 Jam"
 							value={stats.active24h}
 							color="text-primary"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 7 Hari"
 							value={stats.active7d}
 							color="text-system-blue"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 30 Hari"
 							value={stats.active30d}
 							color="text-system-orange"

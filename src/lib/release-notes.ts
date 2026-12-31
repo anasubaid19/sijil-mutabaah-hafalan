@@ -30,6 +30,52 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
 	{
+		id: "2026-12-31-beranda-baru",
+		date: "2026-12-31",
+		title: "Beranda baru yang lebih ringkas",
+		items: [
+			{
+				kind: "Peningkatan",
+				text: "Beranda kini menampilkan siapa yang masih menunggu setor. Siswa yang paling lama belum setor ada di urutan teratas.",
+			},
+			{
+				kind: "Peningkatan",
+				text: "Di ponsel, presensi dan setoran punya tab sendiri. Ketuk nama siswa untuk mencatat ziyadah, murajaah, atau presensinya.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Setelah menyimpan setoran dari Beranda, Anda kembali ke Beranda dan melihat siapa giliran berikutnya.",
+			},
+		],
+	},
+	{
+		id: "2026-12-31-peta-hafalan",
+		date: "2026-12-31",
+		title: "Peta hafalan per halaman mushaf",
+		items: [
+			{
+				kind: "Fitur baru",
+				text: "Halaman Murajaah dan portal orang tua kini menampilkan peta 604 halaman mushaf: mana yang sudah hafal, baru sebagian, perlu diulang, dan disetorkan hari ini.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Juz yang sudah dihafal sebelum memakai Sijil bisa ditandai di Edit Siswa supaya ikut tampil di peta.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Progres kini dihitung dari hafalan yang benar-benar selesai disetorkan: per halaman untuk target juz, per ayat untuk target surah. Persentase sebagian siswa bisa turun karena juz atau surah yang baru sebagian tidak lagi dihitung penuh.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Tombol Semua Hadir tidak lagi mengubah siswa yang sudah ditandai Izin, Sakit, atau Alpha.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "ID Siswa bisa diganti dari daftar siswa bila tersebar ke orang yang tidak berhak.",
+			},
+		],
+	},
+	{
 		id: "2026-12-30-riwayat-murajaah",
 		date: "2026-12-30",
 		title: "Lihat surah yang jarang dimurajaah",

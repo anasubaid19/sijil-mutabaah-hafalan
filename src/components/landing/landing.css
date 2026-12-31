@@ -1,0 +1,109 @@
+/* Landing page only. The app keeps its own system tokens in lib/styles.css. */
+.landing {
+	--landing-font: "Readex Pro Variable", var(--font-sans);
+	--landing-paper: #ffffff;
+	--landing-ink: #0e1f4d;
+	--landing-body: #43527a;
+	--landing-line: #c8d5f2;
+	--landing-blue: #2563eb;
+	--landing-blue-text: #2563eb;
+	--landing-sky: #dde8ff;
+	--landing-tint: #eef3ff;
+	--landing-soft: #a9c3ff;
+	--landing-saffron: #ffc53d;
+	--landing-map-empty: #1b4fc9;
+	--landing-map-review: #86a9fb;
+	--landing-night: #0e1f4d;
+	--landing-night-body: #c6d3f5;
+	--landing-night-line: #33457a;
+	--landing-night-outline: #6f86c4;
+
+	background-color: var(--landing-paper);
+	color: var(--landing-ink);
+	font-family: var(--landing-font);
+	letter-spacing: 0;
+}
+
+.dark .landing {
+	--landing-paper: #0a122b;
+	--landing-ink: #eef3ff;
+	--landing-body: #b4c2e6;
+	--landing-line: #26376a;
+	--landing-blue: #1a429f;
+	--landing-blue-text: #8fb1ff;
+	--landing-sky: #101c42;
+	--landing-tint: #1a2856;
+	--landing-soft: #5d7fd0;
+	--landing-map-empty: #143583;
+	--landing-map-review: #7599ee;
+	--landing-night: #060b1c;
+	--landing-night-line: #26376a;
+}
+
+.landing :focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+
+.landing-title {
+	font-size: clamp(2rem, 1.63rem + 1.52vw, 3rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.landing-hero-title {
+	font-size: clamp(2.25rem, 1.62rem + 5.15vw, 6.25rem);
+	font-weight: 600;
+	line-height: 1.04;
+	letter-spacing: -0.04em;
+}
+
+.landing-button {
+	display: inline-flex;
+	min-height: 3.5rem;
+	align-items: center;
+	justify-content: center;
+	padding-inline: 1.5rem;
+	border: 1.5px solid transparent;
+	border-radius: 0.75rem;
+	font-size: 1.0625rem;
+	font-weight: 500;
+	line-height: 1.4;
+	text-align: center;
+	transition:
+		transform var(--motion-duration-fast) var(--motion-ease-out),
+		background-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+.landing-button:active {
+	transform: scale(0.97);
+}
+.landing-button-sm {
+	min-height: 2.75rem;
+	padding-inline: 1.25rem;
+	font-size: 1rem;
+}
+.landing-button-white {
+	background-color: #ffffff;
+	color: #0e1f4d;
+}
+.landing-button-saffron {
+	background-color: var(--landing-saffron);
+	color: #0e1f4d;
+}
+.landing-button-outline {
+	border-color: var(--landing-button-border, #a9c3ff);
+	color: #ffffff;
+}
+@media (hover: hover) {
+	.landing-button-white:hover {
+		background-color: #dde8ff;
+	}
+	.landing-button-saffron:hover {
+		background-color: #ffd36b;
+	}
+	.landing-button-outline:hover {
+		background-color: rgb(255 255 255 / 0.12);
+	}
+}

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type Siswa, StudentDialog } from "@/components/student-dialog";
 import { StudentList } from "@/components/student-list";
+import { LoadError } from "@/components/load-error";
 import { PageHeader } from "@/components/layout/page-header";
 import {
 	AlertDialog,
@@ -35,6 +36,7 @@ function ManajemenDataPage() {
 	const [profile, setProfile] = useState<UserProfile | null>(null);
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 	const [isMobile, setIsMobile] = useState(
 		typeof window !== "undefined" && window.innerWidth < 768,
 	);
@@ -71,6 +73,9 @@ function ManajemenDataPage() {
 					fetch("/api/user-profile"),
 					fetch("/api/siswa"),
 				]);
+				if (![pRes, sRes].every((res) => res.ok)) {
+					throw new Error("load failed");
+				}
 				if (pRes.ok) {
 					const p = await pRes.json();
 					setProfile(p);
@@ -80,7 +85,9 @@ function ManajemenDataPage() {
 					}
 				}
 				if (sRes.ok) setSiswaList(await sRes.json());
-			} catch {}
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -114,7 +121,15 @@ function ManajemenDataPage() {
 		if (res.ok) {
 			toast.success("Siswa dihapus");
 			setSiswaList((prev) => prev.filter((s) => s.id !== id));
+		} else {
+			toast.error("Siswa gagal dihapus. Coba lagi.");
 		}
+	}
+
+	function replaceStudentId(id: string, studentId: string) {
+		setSiswaList((prev) =>
+			prev.map((s) => (s.id === id ? { ...s, studentId } : s)),
+		);
 	}
 
 	function openAddSiswa() {
@@ -138,6 +153,8 @@ function ManajemenDataPage() {
 			</div>
 		);
 	}
+	if (loadError) return <LoadError />;
+
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 [&>*]:max-w-3xl">
@@ -227,6 +244,7 @@ function ManajemenDataPage() {
 							onEdit={openEditSiswa}
 							onDelete={(id) => setSiswaToDelete(id)}
 							onAdd={openAddSiswa}
+							onStudentIdReset={replaceStudentId}
 						/>
 					</section>
 				</>

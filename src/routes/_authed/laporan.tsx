@@ -26,6 +26,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -40,6 +41,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { fetchJson } from "@/lib/fetch-json";
+import { countGrades, GRADE_COLORS, GRADE_FILLS } from "@/lib/grades";
 import { calcProgress } from "@/lib/progress";
 import { SURAH_DATA } from "@/lib/surah-data";
 import { localDateString, localMonthString } from "@/lib/utils";
@@ -50,6 +53,7 @@ interface Siswa {
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string | null;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -68,14 +72,6 @@ interface Setoran {
 	catatan?: string;
 	isMutqin?: boolean;
 }
-
-const STATUS_COLORS: Record<string, string> = {
-	Lancar: "bg-system-green/15 text-system-green",
-	"Mulai Lancar": "bg-system-orange/15 text-system-orange",
-	"Tidak Lancar": "bg-system-red/15 text-system-red",
-};
-
-const PIE_COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--destructive)"];
 
 const AVATAR_COLORS: Record<string, string[]> = {
 	a: ["#f0fdf4", "#166534"],
@@ -126,6 +122,7 @@ function LaporanPage() {
 	const [modalSiswa, setModalSiswa] = useState<Siswa | null>(null);
 	const [halaqahName, setHalaqahName] = useState<string>("");
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [presensiExportOpen, setPresensiExportOpen] = useState(false);
 	const [studentSearch, setStudentSearch] = useState("");
@@ -144,24 +141,25 @@ function LaporanPage() {
 		if (res.ok) {
 			toast.success("Setoran dihapus");
 			setSetoranList((prev) => prev.filter((s) => s.id !== id));
+		} else {
+			toast.error("Setoran gagal dihapus. Coba lagi.");
 		}
 	}
 
 	useEffect(() => {
 		async function load() {
 			try {
-				const [sRes, stRes, pRes] = await Promise.all([
-					fetch("/api/siswa"),
-					fetch("/api/setoran"),
-					fetch("/api/user-profile"),
+				const [students, records, profile] = await Promise.all([
+					fetchJson<Siswa[]>("/api/siswa"),
+					fetchJson<Setoran[]>("/api/setoran"),
+					fetchJson<{ halaqah?: string } | null>("/api/user-profile"),
 				]);
-				if (sRes.ok) setSiswaList(await sRes.json());
-				if (stRes.ok) setSetoranList(await stRes.json());
-				if (pRes.ok) {
-					const profile = await pRes.json();
-					if (profile?.halaqah) setHalaqahName(profile.halaqah);
-				}
-			} catch {}
+				setSiswaList(students);
+				setSetoranList(records);
+				if (profile?.halaqah) setHalaqahName(profile.halaqah);
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -178,17 +176,7 @@ function LaporanPage() {
 		(r) => r.tanggal >= monthStart && r.tanggal <= monthEnd,
 	);
 
-	const statusCounts = monthlySetoran.reduce(
-		(acc, r) => {
-			acc[r.status] = (acc[r.status] || 0) + 1;
-			return acc;
-		},
-		{} as Record<string, number>,
-	);
-	const pieData = Object.entries(statusCounts).map(([name, value]) => ({
-		name,
-		value,
-	}));
+	const pieData = countGrades(monthlySetoran);
 
 	const weeklyTrend = getWeeklyTrend(filteredSetoran);
 
@@ -330,6 +318,8 @@ function LaporanPage() {
 		);
 	}
 
+	if (loadError) return <LoadError />;
+
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 print:space-y-4 print:pb-0">
 			<div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
@@ -343,7 +333,7 @@ function LaporanPage() {
 				</div>
 				<div className="ml-auto flex items-center gap-2">
 					<div
-						className="flex rounded-[0.625rem] bg-secondary/80 p-[3px]"
+						className="flex rounded-lg bg-secondary/80 p-[3px]"
 						role="group"
 						aria-label="Tampilan laporan"
 					>
@@ -351,7 +341,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("grid")}
 							aria-pressed={view === "grid"}
-							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
+							className={`min-h-11 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "grid"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -363,7 +353,7 @@ function LaporanPage() {
 							type="button"
 							onClick={() => setView("list")}
 							aria-pressed={view === "list"}
-							className={`min-h-11 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
+							className={`min-h-11 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 ${
 								view === "list"
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -418,13 +408,13 @@ function LaporanPage() {
 					onChange={(e) => setStudentSearch(e.target.value)}
 					className="w-full sm:max-w-[240px]"
 				/>
-				<div className="flex w-full rounded-[0.625rem] bg-secondary/80 p-[3px] sm:w-auto">
+				<div className="flex w-full rounded-lg bg-secondary/80 p-[3px] sm:w-auto">
 					{(["progres", "nama", "setoran"] as const).map((key) => (
 						<button
 							key={key}
 							type="button"
 							onClick={() => setStudentSort(key)}
-							className={`min-h-11 flex-1 rounded-[0.5rem] px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:flex-none ${
+							className={`min-h-11 flex-1 rounded-md px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:flex-none ${
 								studentSort === key
 									? "bg-[var(--segment)] text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
 									: "text-muted-foreground hover:text-foreground"
@@ -441,7 +431,7 @@ function LaporanPage() {
 			</div>
 
 			{/* Student Cards */}
-			<div className="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 print:hidden">
+			<div className="grid gap-3 print:hidden grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))]">
 				{siswaList
 					.filter((s) =>
 						s.nama.toLowerCase().includes(studentSearch.toLowerCase()),
@@ -498,7 +488,7 @@ function LaporanPage() {
 									</div>
 									<span
 										className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold shrink-0 ${
-											STATUS_COLORS[lastGrade] ??
+											GRADE_COLORS[lastGrade] ??
 											"bg-muted text-muted-foreground"
 										}`}
 									>
@@ -628,7 +618,7 @@ function LaporanPage() {
 			</div>
 
 			{/* Charts Row */}
-			<div className="grid gap-4 md:grid-cols-2">
+			<div className="grid gap-4 lg:grid-cols-2">
 				{/* Pie Chart */}
 				<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 					<h3 className="mb-4 text-base font-semibold">Status Bulan Ini</h3>
@@ -644,8 +634,11 @@ function LaporanPage() {
 									paddingAngle={4}
 									dataKey="value"
 								>
-									{pieData.map((_, i) => (
-										<Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+									{pieData.map((d) => (
+										<Cell
+											key={d.name}
+											fill={GRADE_FILLS[d.name] ?? "var(--system-gray)"}
+										/>
 									))}
 								</Pie>
 								<ChartTooltip />
@@ -656,12 +649,14 @@ function LaporanPage() {
 							Belum ada data
 						</p>
 					)}
-					<div className="mt-2 flex justify-center gap-4">
-						{pieData.map((d, i) => (
+					<div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+						{pieData.map((d) => (
 							<div key={d.name} className="flex items-center gap-2">
 								<div
 									className="size-3 rounded-full"
-									style={{ background: PIE_COLORS[i % PIE_COLORS.length] }}
+									style={{
+										background: GRADE_FILLS[d.name] ?? "var(--system-gray)",
+									}}
 								/>
 								<span className="text-xs text-muted-foreground">
 									{d.name} ({d.value})
@@ -710,7 +705,7 @@ function LaporanPage() {
 				</h3>
 				{filteredSetoran.length > 0 ? (
 					view === "grid" ? (
-						<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
 							{filteredSetoran
 								.sort((a, b) => b.tanggal.localeCompare(a.tanggal))
 								.slice(0, riwayatPage * RIWAYAT_PER_PAGE)
@@ -733,7 +728,7 @@ function LaporanPage() {
 												<div className="flex items-center gap-1.5">
 													<span
 														className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
-															STATUS_COLORS[r.status] ?? ""
+															GRADE_COLORS[r.status] ?? ""
 														}`}
 													>
 														{r.status}
@@ -791,7 +786,7 @@ function LaporanPage() {
 												<td className="py-2 pr-4">
 													<span
 														className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-															STATUS_COLORS[r.status] ?? ""
+															GRADE_COLORS[r.status] ?? ""
 														}`}
 													>
 														{r.status}

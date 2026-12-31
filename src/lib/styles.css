@@ -58,13 +58,30 @@
 	--color-system-teal: var(--system-teal);
 	--color-system-yellow: var(--system-yellow);
 	--color-system-gray: var(--system-gray);
+	--color-dash-muted: var(--dash-muted);
+	--color-dash-line: var(--dash-line);
+	--color-dash-control: var(--dash-control);
+	--color-dash-segment: var(--dash-segment);
+	--color-dash-tint: var(--dash-tint);
+	--color-dash-tint-ink: var(--dash-tint-ink);
+	--color-dash-waiting: var(--dash-waiting);
+	--color-dash-absent: var(--dash-absent);
+	--color-dash-hadir: var(--dash-hadir);
+	--color-dash-hadir-ink: var(--dash-hadir-ink);
+	--color-dash-izin: var(--dash-izin);
+	--color-dash-izin-ink: var(--dash-izin-ink);
+	--color-dash-sakit: var(--dash-sakit);
+	--color-dash-sakit-ink: var(--dash-sakit-ink);
+	--color-dash-alpha: var(--dash-alpha);
+	--color-dash-alpha-ink: var(--dash-alpha-ink);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) * 1.4);
-	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
-	--radius-4xl: calc(var(--radius) * 2.6);
+	/* One corner size for cards, buttons, fields and dialogs. */
+	--radius-xl: var(--radius);
+	--radius-2xl: var(--radius);
+	--radius-3xl: var(--radius);
+	--radius-4xl: var(--radius);
 	--spacing-inline: var(--space-inline);
 	--spacing-stack: var(--space-stack);
 	--spacing-section: var(--space-section);
@@ -507,4 +524,43 @@
 }
 .mushaf-page tspan[data-ayah-selected] {
 	fill: #1d4ed8;
+}
+
+/* Beranda: readable greys, and a fill plus ink pair for each attendance status. */
+:root {
+	--dash-muted: #636366;
+	--dash-line: #e3e3e8;
+	--dash-control: #d1d1d6;
+	--dash-segment: #e7e7ec;
+	--dash-tint: #e3eefb;
+	--dash-tint-ink: #0057b8;
+	--dash-waiting: #a9cbf3;
+	--dash-absent: #c7c7cc;
+	--dash-hadir: #d9f5e0;
+	--dash-hadir-ink: #0f5c27;
+	--dash-izin: #dceafb;
+	--dash-izin-ink: #0a4a94;
+	--dash-sakit: #ffebcc;
+	--dash-sakit-ink: #7a4300;
+	--dash-alpha: #ffe0de;
+	--dash-alpha-ink: #9b1c14;
+}
+
+.dark {
+	--dash-muted: #aeaeb2;
+	--dash-line: #2e2e31;
+	--dash-control: #48484a;
+	--dash-segment: #3a3a3c;
+	--dash-tint: #12304f;
+	--dash-tint-ink: #7cbcff;
+	--dash-waiting: #2a659f;
+	--dash-absent: #545458;
+	--dash-hadir: #17381f;
+	--dash-hadir-ink: #6be086;
+	--dash-izin: #12304f;
+	--dash-izin-ink: #7cbcff;
+	--dash-sakit: #40290a;
+	--dash-sakit-ink: #ffb84d;
+	--dash-alpha: #421a18;
+	--dash-alpha-ink: #ff8a82;
 }

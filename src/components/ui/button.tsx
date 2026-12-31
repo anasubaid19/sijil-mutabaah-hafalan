@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[0.875rem] border border-transparent font-semibold outline-none transition-[background-color,color,box-shadow,transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-default)] select-none touch-manipulation active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+	"relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent font-semibold outline-none transition-[background-color,color,box-shadow,transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-default)] select-none touch-manipulation active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
 	{
 		defaultVariants: {
 			size: "default",
@@ -21,11 +21,11 @@ const buttonVariants = cva(
 				"icon-xl":
 					"size-13 sm:size-11 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
 				"icon-xs":
-					"size-11 rounded-[0.625rem] sm:size-7 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+					"size-11 rounded-lg sm:size-7 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
 				lg: "h-12 px-6 text-[1.0625rem] sm:h-10",
 				sm: "h-11 gap-1.5 px-4 text-[0.9375rem] sm:h-8 sm:px-3.5",
 				xl: "h-13 px-7 text-[1.125rem] sm:h-11 sm:text-[1.0625rem] [&_svg:not([class*='size-'])]:size-5",
-				xs: "h-11 gap-1 rounded-[0.625rem] px-3 text-[0.8125rem] sm:h-7",
+				xs: "h-11 gap-1 rounded-lg px-3 text-[0.8125rem] sm:h-7",
 			},
 			variant: {
 				default:

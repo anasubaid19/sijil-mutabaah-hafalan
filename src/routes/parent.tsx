@@ -1,21 +1,20 @@
-import {
-	BookOpen,
-	CalendarCheck,
-	History,
-	Repeat,
-} from "@hugeicons/core-free-icons";
+import { History } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { APP_ICONS } from "@/components/app-icons";
+import { HafalanMap } from "@/components/hafalan-map";
 import { Button } from "@/components/ui/button";
-import { calcProgress } from "@/lib/progress";
+import { calcProgress, formatAmount } from "@/lib/progress";
 import { SURAH_DATA } from "@/lib/surah-data";
+import { localDateString } from "@/lib/utils";
 
 interface SiswaData {
 	nama: string;
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -36,6 +35,7 @@ interface Setoran {
 	status: string;
 	catatan?: string;
 	juz?: string | null;
+	createdAt?: string;
 }
 
 interface Presensi {
@@ -205,7 +205,7 @@ function ParentDashboard() {
 									<p className="text-[1.75rem] font-bold tabular-nums">{progressPercent}%</p>
 								</div>
 								<p className="mt-1 text-[1.0625rem] font-semibold">
-									Hafalan {prog?.current ?? 0} / {prog?.target ?? 0}{" "}
+									Hafalan {formatAmount(prog?.current ?? 0)} / {prog?.target ?? 0}{" "}
 									{prog ? prog.unit.toLowerCase() : "juz"}
 								</p>
 								<div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-secondary">
@@ -221,6 +221,23 @@ function ParentDashboard() {
 								</p>
 							</div>
 
+							{/* Peta Hafalan */}
+							<section
+								aria-labelledby="peta-hafalan"
+								className={`${cardClass} p-5`}
+							>
+								<h3 id="peta-hafalan" className="text-headline">
+									Peta Hafalan
+								</h3>
+								<div className="mt-3">
+									<HafalanMap
+										records={setoranList}
+										juzAwal={siswa.juzAwal ?? []}
+										today={localDateString()}
+									/>
+								</div>
+							</section>
+
 							{/* Hafalan Terakhir */}
 							<div className={`${cardClass} p-5`}>
 								<h3 className="text-headline">Hafalan Terakhir</h3>
@@ -230,7 +247,7 @@ function ParentDashboard() {
 											<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
 												<HugeiconsIcon
 													icon={
-														lastSetoran.type === "Ziyadah" ? BookOpen : Repeat
+														lastSetoran.type === "Ziyadah" ? APP_ICONS.ziyadah : APP_ICONS.murajaah
 													}
 													className="size-5"
 												/>
@@ -259,7 +276,7 @@ function ParentDashboard() {
 									<div className="flex flex-col items-center gap-2.5 py-10 text-center">
 										<div className="flex size-16 items-center justify-center rounded-full bg-muted">
 											<HugeiconsIcon
-												icon={BookOpen}
+												icon={APP_ICONS.ziyadah}
 												className="size-7 text-muted-foreground"
 											/>
 										</div>
@@ -278,7 +295,7 @@ function ParentDashboard() {
 							<div className="grid grid-cols-3 gap-2 sm:gap-3">
 								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={BookOpen} className="hidden size-5 sm:block" aria-hidden />
+										<HugeiconsIcon icon={APP_ICONS.ziyadah} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Total Setoran</span>
 									</div>
 									<p
@@ -295,7 +312,7 @@ function ParentDashboard() {
 								</div>
 								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={CalendarCheck} className="hidden size-5 sm:block" aria-hidden />
+										<HugeiconsIcon icon={APP_ICONS.presensi} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Kehadiran</span>
 									</div>
 									<p
@@ -345,7 +362,7 @@ function ParentDashboard() {
 																<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background">
 																	<HugeiconsIcon
 																		icon={
-																			s.type === "Ziyadah" ? BookOpen : Repeat
+																			s.type === "Ziyadah" ? APP_ICONS.ziyadah : APP_ICONS.murajaah
 																		}
 																		className="size-4"
 																	/>

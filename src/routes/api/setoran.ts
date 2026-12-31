@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { saveAttendance } from "@/lib/attendance-store";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
-import { presensi, setoran, siswa } from "@/lib/db/schema";
+import { setoran, siswa } from "@/lib/db/schema";
 import { isMigrationMode, migrationBlockedResponse } from "@/lib/migration";
 import { juzLabel, validateSetoranRange } from "@/lib/surah-data";
 
@@ -120,24 +121,13 @@ export const Route = createFileRoute("/api/setoran")({
 						})
 						.returning();
 
-					// Auto-mark present: if no presensi yet for this date, insert "Hadir"
-					const [existingPresensi] = await db
-						.select({ id: presensi.id })
-						.from(presensi)
-						.where(
-							and(
-								eq(presensi.siswaId, body.siswaId),
-								eq(presensi.tanggal, body.tanggal),
-							),
-						)
-						.limit(1);
-					if (!existingPresensi) {
-						await db.insert(presensi).values({
-							siswaId: body.siswaId,
-							tanggal: body.tanggal,
-							status: "Hadir",
-						});
-					}
+					// Auto-mark present, unless the student already has a mark for this date
+					await saveAttendance({
+						siswaId: body.siswaId,
+						tanggal: body.tanggal,
+						status: "Hadir",
+						onlyIfMissing: true,
+					});
 
 					return Response.json(row, { status: 201 });
 				} catch (e) {

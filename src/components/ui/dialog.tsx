@@ -55,7 +55,7 @@ function DialogContent({
 				// Dark mode: popover (#2c2c2e) equals the field fill (--secondary), which made inputs vanish.
 				// The dialog uses the darker card surface and fields get a lighter fill (#3a3a3c) inside it.
 				className={cn(
-					"fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-[1.25rem] bg-card p-6 text-[0.9375rem] text-card-foreground shadow-[var(--shadow-overlay)] dark:[--secondary:#3a3a3c] duration-[var(--duration-normal)] outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+					"fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-lg bg-card p-6 text-[0.9375rem] text-card-foreground shadow-[var(--shadow-overlay)] dark:[--secondary:#3a3a3c] duration-[var(--duration-normal)] outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 					className,
 				)}
 				{...props}

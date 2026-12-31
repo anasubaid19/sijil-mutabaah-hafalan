@@ -1,18 +1,9 @@
-import {
-	BookOpen,
-	CalendarCheck,
-	File01Icon,
-	Group01Icon,
-	Repeat,
-	SmartPhone01Icon,
-} from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
+export type FeatureSampleKind = "ziyadah" | "murajaah" | "presensi" | "laporan";
 
 export interface Feature {
 	title: string;
 	description: string;
-	icon: IconSvgElement;
-	tint: string;
+	sample: FeatureSampleKind;
 }
 
 export const FEATURES: readonly Feature[] = [
@@ -20,43 +11,25 @@ export const FEATURES: readonly Feature[] = [
 		title: "Ziyadah",
 		description:
 			"Catat hafalan baru per surah dan ayat, dengan mushaf di samping formulir dan posisi lanjutan yang disarankan otomatis.",
-		icon: BookOpen,
-		tint: "bg-system-blue/12 text-system-blue",
+		sample: "ziyadah",
 	},
 	{
 		title: "Murajaah",
 		description:
 			"Rekam ulangan hafalan beserta penilaiannya, sehingga bagian yang perlu diperkuat mudah terlihat.",
-		icon: Repeat,
-		tint: "bg-system-purple/12 text-system-purple",
+		sample: "murajaah",
 	},
 	{
 		title: "Presensi",
 		description:
 			"Tandai kehadiran halaqah dalam beberapa ketukan, lalu ekspor rekapnya.",
-		icon: CalendarCheck,
-		tint: "bg-system-green/12 text-system-green",
+		sample: "presensi",
 	},
 	{
 		title: "Laporan",
 		description:
 			"Susun laporan perkembangan santri dalam bentuk PDF dengan identitas sekolah Anda.",
-		icon: File01Icon,
-		tint: "bg-system-orange/12 text-system-orange",
-	},
-	{
-		title: "Portal orang tua",
-		description:
-			"Wali santri memantau setoran dan kehadiran anak cukup dengan ID Siswa dari ustadz.",
-		icon: Group01Icon,
-		tint: "bg-system-pink/12 text-system-pink",
-	},
-	{
-		title: "Siap di ponsel",
-		description:
-			"Bisa dipasang ke layar utama seperti aplikasi, dengan tampilan terang maupun gelap.",
-		icon: SmartPhone01Icon,
-		tint: "bg-system-teal/12 text-system-teal",
+		sample: "laporan",
 	},
 ];
 
@@ -76,24 +49,28 @@ export const STEPS: readonly { title: string; description: string }[] = [
 	},
 ];
 
-export const BENEFITS: readonly { audience: string; points: string[] }[] = [
-	{
-		audience: "Untuk ustadz dan musyrif",
-		points: [
-			"Tidak perlu lagi menyalin catatan dari buku ke rekap",
-			"Posisi terakhir tiap santri selalu terlihat saat setoran",
-			"Laporan untuk sekolah atau wali siap dicetak",
-		],
-	},
-	{
-		audience: "Untuk orang tua",
-		points: [
-			"Tahu apa yang disetorkan anak dan bagaimana nilainya",
-			"Melihat kehadiran dan progres menuju target",
-			"Melihat cukup dengan ID Siswa; mencatat sendiri cukup buat akun",
-		],
-	},
-];
+export interface Benefit {
+	audience: string;
+	points: readonly string[];
+}
+
+export const TEACHER_BENEFIT: Benefit = {
+	audience: "Untuk ustadz dan musyrif",
+	points: [
+		"Tidak perlu lagi menyalin catatan dari buku ke rekap",
+		"Posisi terakhir tiap santri selalu terlihat saat setoran",
+		"Laporan untuk sekolah atau wali siap dicetak",
+	],
+};
+
+export const PARENT_BENEFIT: Benefit = {
+	audience: "Untuk orang tua",
+	points: [
+		"Tahu apa yang disetorkan anak dan bagaimana nilainya",
+		"Melihat kehadiran dan progres menuju target",
+		"Melihat cukup dengan ID Siswa; mencatat sendiri cukup buat akun",
+	],
+};
 
 export const FAQS: readonly { question: string; answer: string }[] = [
 	{

@@ -40,12 +40,12 @@ function RegisterPage() {
 
 	return (
 		<div className="flex min-h-dvh items-center justify-center p-4">
-			<div className="w-full max-w-sm space-y-6 rounded-[1.5rem] bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
+			<div className="w-full max-w-sm space-y-6 rounded-lg bg-card p-7 shadow-[var(--shadow-raised)] sm:p-8">
 				<div className="flex flex-col items-center gap-2.5">
 					<img
 						src="/logo-sijil-v3.svg"
 						alt="Sijil"
-						className="size-14 rounded-[1rem] shadow-[var(--shadow-surface)]"
+						className="size-14 rounded-lg shadow-[var(--shadow-surface)]"
 					/>
 					<h1 className="text-title">Daftar Akun Baru</h1>
 					<p className="text-center text-[0.9375rem] text-muted-foreground">

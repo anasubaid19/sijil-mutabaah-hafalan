@@ -1,34 +1,31 @@
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { DONATION_URL } from "./landing-content";
 
-export function SupportSection({ className }: { className?: string }) {
+export function SupportSection() {
 	return (
 		<section
 			id="dukungan"
 			aria-labelledby="dukungan-heading"
-			className={cn("scroll-mt-20 py-14", className)}
+			className="grid scroll-mt-8 gap-4 border-t border-(--landing-night-line) pt-9 lg:grid-cols-[23rem_minmax(0,35rem)_auto] lg:justify-between lg:gap-8"
 		>
-			<div className="grid gap-6 border-t pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12">
-				<div className="max-w-2xl">
-					<h2 id="dukungan-heading" className="text-title">
-						In syaa Allah, Sijil gratis
-					</h2>
-					<p className="mt-3 text-body text-foreground/70">
-						Jika Anda ingin membantu biaya server dan pengembangan Sijil, Anda
-						bisa berdonasi lewat Trakteer. Donasi bersifat sukarela.
-					</p>
-				</div>
-				<a
-					href={DONATION_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className={buttonVariants({ size: "xl", variant: "outline" })}
-				>
-					Donasi lewat Trakteer
-					<span className="sr-only"> (membuka tab baru)</span>
-				</a>
-			</div>
+			<h2
+				id="dukungan-heading"
+				className="text-[1.375rem] font-semibold leading-snug lg:text-2xl"
+			>
+				In syaa Allah, Sijil gratis
+			</h2>
+			<p className="leading-relaxed text-(--landing-night-body)">
+				Jika Anda ingin membantu biaya server dan pengembangan Sijil, Anda bisa
+				berdonasi lewat Trakteer. Donasi bersifat sukarela.
+			</p>
+			<a
+				href={DONATION_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="landing-button landing-button-outline self-start sm:justify-self-start"
+			>
+				Donasi lewat Trakteer
+				<span className="sr-only"> (membuka tab baru)</span>
+			</a>
 		</section>
 	);
 }

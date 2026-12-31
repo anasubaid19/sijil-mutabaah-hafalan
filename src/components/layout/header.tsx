@@ -3,11 +3,11 @@ import {
 	Bug,
 	LogOut,
 	PanelLeftOpen,
-	Settings02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { APP_ICONS } from "@/components/app-icons";
 import { ReportDialog } from "@/components/report-dialog";
 import { ToggleTheme } from "@/components/toggle-theme";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ export function Header({ title }: HeaderProps) {
 					<img
 						src="/logo-sijil-v3.svg"
 						alt=""
-						className="size-7 shrink-0 rounded-[0.5rem]"
+						className="size-7 shrink-0 rounded-md"
 					/>
 					<span className="truncate text-[1.0625rem] font-semibold tracking-[-0.02em]">
 						{title}
@@ -114,7 +114,7 @@ export function Header({ title }: HeaderProps) {
 								navigate({ to: "/pengaturan", search: { tab: "akun" } })
 							}
 						>
-							<HugeiconsIcon icon={Settings02Icon} strokeWidth={1.9} aria-hidden />
+							<HugeiconsIcon icon={APP_ICONS.pengaturan} strokeWidth={1.9} aria-hidden />
 							Pengaturan akun
 						</DropdownMenuItem>
 						<DropdownMenuItem onClick={() => setReportOpen(true)}>
