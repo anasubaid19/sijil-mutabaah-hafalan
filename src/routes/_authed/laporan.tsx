@@ -42,7 +42,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { fetchJson } from "@/lib/fetch-json";
-import { GRADE_COLORS } from "@/lib/grades";
+import { countGrades, GRADE_COLORS, GRADE_FILLS } from "@/lib/grades";
 import { calcProgress } from "@/lib/progress";
 import { SURAH_DATA } from "@/lib/surah-data";
 import { localDateString, localMonthString } from "@/lib/utils";
@@ -72,8 +72,6 @@ interface Setoran {
 	catatan?: string;
 	isMutqin?: boolean;
 }
-
-const PIE_COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--destructive)"];
 
 const AVATAR_COLORS: Record<string, string[]> = {
 	a: ["#f0fdf4", "#166534"],
@@ -178,17 +176,7 @@ function LaporanPage() {
 		(r) => r.tanggal >= monthStart && r.tanggal <= monthEnd,
 	);
 
-	const statusCounts = monthlySetoran.reduce(
-		(acc, r) => {
-			acc[r.status] = (acc[r.status] || 0) + 1;
-			return acc;
-		},
-		{} as Record<string, number>,
-	);
-	const pieData = Object.entries(statusCounts).map(([name, value]) => ({
-		name,
-		value,
-	}));
+	const pieData = countGrades(monthlySetoran);
 
 	const weeklyTrend = getWeeklyTrend(filteredSetoran);
 
@@ -646,8 +634,11 @@ function LaporanPage() {
 									paddingAngle={4}
 									dataKey="value"
 								>
-									{pieData.map((_, i) => (
-										<Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+									{pieData.map((d) => (
+										<Cell
+											key={d.name}
+											fill={GRADE_FILLS[d.name] ?? "var(--system-gray)"}
+										/>
 									))}
 								</Pie>
 								<ChartTooltip />
@@ -659,11 +650,13 @@ function LaporanPage() {
 						</p>
 					)}
 					<div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-						{pieData.map((d, i) => (
+						{pieData.map((d) => (
 							<div key={d.name} className="flex items-center gap-2">
 								<div
 									className="size-3 rounded-full"
-									style={{ background: PIE_COLORS[i % PIE_COLORS.length] }}
+									style={{
+										background: GRADE_FILLS[d.name] ?? "var(--system-gray)",
+									}}
 								/>
 								<span className="text-xs text-muted-foreground">
 									{d.name} ({d.value})

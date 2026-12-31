@@ -16,6 +16,33 @@ export const GRADE_COLORS: Record<string, string> = {
 	"Tidak Lancar": "bg-system-red/15 text-system-red",
 };
 
+/** The badge colours as plain CSS colours, for charts. */
+export const GRADE_FILLS: Record<string, string> = {
+	Jayyid: "var(--system-red)",
+	"Jayyid Jiddan": "var(--system-orange)",
+	Mumtaz: "var(--system-green)",
+	Mutqin: "var(--primary)",
+	Lancar: "var(--system-green)",
+	"Mulai Lancar": "var(--system-orange)",
+	"Tidak Lancar": "var(--system-red)",
+};
+
+/** How often each grade occurs, weakest first; unknown grades come last. */
+export function countGrades(
+	records: readonly { status: string }[],
+): { name: string; value: number }[] {
+	const order = Object.keys(GRADE_FILLS);
+	const rank = (name: string) =>
+		order.includes(name) ? order.indexOf(name) : order.length;
+	const names = [...new Set(records.map((r) => r.status))];
+	return names
+		.sort((a, b) => rank(a) - rank(b))
+		.map((name) => ({
+			name,
+			value: records.filter((r) => r.status === name).length,
+		}));
+}
+
 interface DatedRecord {
 	tanggal: string;
 	createdAt?: string;
