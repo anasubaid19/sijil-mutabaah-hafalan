@@ -124,6 +124,73 @@ describe("calcProgress per juz", () => {
 	});
 });
 
+describe("calcProgress per surah", () => {
+	// Al-Mulk (67, 30 ayat) to Al-Qalam (68, 52 ayat).
+	const student = {
+		nama: "A",
+		hafalan: 0,
+		target: 68,
+		mulaiHafalan: "Al-Mulk",
+		metodeProgress: "surah",
+	};
+	const ziyadah = (surah: number, ayatAwal: number, ayatAkhir: number) => ({
+		type: "Ziyadah",
+		surah,
+		ayatAwal,
+		ayatAkhir,
+	});
+
+	test("part of a surah counts as that part, not the whole surah", () => {
+		const p = calcProgress(student, [ziyadah(67, 1, 15)]);
+		expect(p).toMatchObject({ current: 0.5, target: 2, pct: 25, unit: "Surah" });
+	});
+
+	test("a surah finished over several days counts once", () => {
+		const records = [ziyadah(67, 1, 15), ziyadah(67, 10, 30), ziyadah(67, 1, 5)];
+		expect(calcProgress(student, records)).toMatchObject({ current: 1, pct: 50 });
+	});
+
+	test("a record across two surahs only counts the ayat recited", () => {
+		const across = {
+			...ziyadah(67, 1, 26),
+			lintas: true,
+			surahAkhir: 68,
+		};
+		expect(calcProgress(student, [across])).toMatchObject({
+			current: 1.5,
+			pct: 75,
+		});
+	});
+
+	test("surahs outside the target range do not count towards it", () => {
+		expect(calcProgress(student, [ziyadah(1, 1, 7)])).toMatchObject({
+			current: 0,
+			pct: 0,
+		});
+	});
+
+	test("a backwards target works the same", () => {
+		const backwards = { ...student, mulaiHafalan: "Al-Qalam", target: 67 };
+		expect(calcProgress(backwards, [ziyadah(67, 1, 30)])).toMatchObject({
+			current: 1,
+			target: 2,
+			pct: 50,
+		});
+	});
+
+	test("surahs inside a juz known before Sijil count as memorised", () => {
+		// Al-Mulk and Al-Qalam both lie in juz 29.
+		const p = calcProgress({ ...student, juzAwal: [29] }, [ziyadah(67, 1, 30)]);
+		expect(p).toMatchObject({ current: 2, pct: 100 });
+	});
+
+	test("one missing ayah never shows 100%", () => {
+		const p = calcProgress({ ...student, target: 67 }, [ziyadah(67, 1, 29)]);
+		expect(p.pct).toBeLessThan(100);
+		expect(p.current).toBeLessThan(1);
+	});
+});
+
 test("formatAmount writes decimals the Indonesian way", () => {
 	expect(formatAmount(2.4)).toBe("2,4");
 	expect(formatAmount(3)).toBe("3");

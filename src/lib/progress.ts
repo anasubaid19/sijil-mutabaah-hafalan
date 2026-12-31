@@ -38,8 +38,8 @@ interface ProgressResult {
 	targetName: string | null;
 }
 
-/** Memorised part (0-1) of each juz, index 0 = juz 1. A page counts once every ayah on it is recited. */
-function memorisedPerJuz(ziyadah: readonly SetoranData[]): number[] {
+/** Which ayat have been recited, indexed by running ayah number (1-6236). */
+function recitedAyat(ziyadah: readonly SetoranData[]): boolean[] {
 	const recited = new Array<boolean>(TOTAL_AYAT + 1).fill(false);
 	for (const r of ziyadah) {
 		const lastSurah = r.lintas && r.surahAkhir ? r.surahAkhir : r.surah;
@@ -49,7 +49,12 @@ function memorisedPerJuz(ziyadah: readonly SetoranData[]): number[] {
 			recited.fill(true, from, to + 1);
 		}
 	}
+	return recited;
+}
 
+/** Memorised part (0-1) of each juz, index 0 = juz 1. A page counts once every ayah on it is recited. */
+function memorisedPerJuz(ziyadah: readonly SetoranData[]): number[] {
+	const recited = recitedAyat(ziyadah);
 	const donePages = new Array<number>(TOTAL_JUZ).fill(0);
 	for (let page = 1; page <= TOTAL_PAGES; page++) {
 		const [first, last] = pageAyahRange(page);
@@ -76,7 +81,25 @@ function memorisedJuz(
 	return Math.max(siswa.hafalan || 0, known.size) + recited;
 }
 
-/** One decimal, rounded down, so an unfinished juz is never shown as finished. */
+/** Surahs memorised inside the target range, counting partly finished surahs by ayah. */
+function memorisedSurahs(
+	siswa: SiswaData,
+	ziyadah: readonly SetoranData[],
+	isInRange: (surah: number) => boolean,
+): number {
+	const recited = recitedAyat(ziyadah);
+	for (const page of (siswa.juzAwal ?? []).flatMap(pagesOfJuz)) {
+		const [first, last] = pageAyahRange(page);
+		recited.fill(true, first, last + 1);
+	}
+	return SURAH_DATA.filter((s) => isInRange(s.number)).reduce((sum, s) => {
+		const first = ayahIndex(s.number, 1) ?? 1;
+		const done = recited.slice(first, first + s.ayatCount).filter(Boolean);
+		return sum + done.length / s.ayatCount;
+	}, 0);
+}
+
+/** One decimal, rounded down, so an unfinished target is never shown as finished. */
 const floorToTenth = (n: number): number => Math.floor(n * 10 + 1e-6) / 10;
 
 export function formatAmount(n: number): string {
@@ -108,41 +131,19 @@ export function calcProgress(
 			targetName = `Juz ${to}`;
 		}
 	} else if (m === "surah") {
-		const sSet = new Set<string>();
-		ziyadahRecords.forEach((r) => {
-			if (r.lintas && r.surahAkhir) {
-				for (let sn = r.surah; sn <= r.surahAkhir; sn++) {
-					const sData = SURAH_DATA.find((s) => s.number === sn);
-					if (sData) sSet.add(sData.name);
-				}
-			} else {
-				const surah = SURAH_DATA.find((s) => s.number === r.surah);
-				if (surah) sSet.add(surah.name);
-			}
-		});
+		const startName = (siswa.mulaiHafalan || "").toLowerCase();
+		const from = SURAH_DATA.find((s) => s.name.toLowerCase() === startName);
+		const to = SURAH_DATA.find((s) => s.number === siswa.target);
+		const isInRange = (surah: number) =>
+			!from ||
+			!to ||
+			(surah >= Math.min(from.number, to.number) &&
+				surah <= Math.max(from.number, to.number));
 
-		const idxMulai = siswa.mulaiHafalan
-			? SURAH_DATA.findIndex(
-					(s) =>
-						s.name.toLowerCase() === (siswa.mulaiHafalan || "").toLowerCase(),
-				)
-			: -1;
-		const idxTarget = siswa.target;
-		const idxTargetSurah = idxTarget > 0 ? SURAH_DATA[idxTarget - 1] : null;
-
-		if (idxMulai !== -1 && idxTargetSurah) {
-			const idxTargetIdx = SURAH_DATA.findIndex(
-				(s) => s.name === idxTargetSurah.name,
-			);
-			tgt = Math.abs(idxMulai - idxTargetIdx) + 1;
-			cur = sSet.size;
-			unit = "Surah";
-			targetName = idxTargetSurah.name;
-		} else {
-			cur = sSet.size;
-			tgt = 0;
-			unit = "Surah";
-		}
+		cur = memorisedSurahs(siswa, ziyadahRecords, isInRange);
+		tgt = from && to ? Math.abs(from.number - to.number) + 1 : 0;
+		unit = "Surah";
+		targetName = to?.name ?? null;
 	}
 
 	if (!tgt || tgt === 0) {

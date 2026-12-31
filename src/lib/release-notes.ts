@@ -44,7 +44,7 @@ export const RELEASES: ReleaseNote[] = [
 			},
 			{
 				kind: "Perbaikan",
-				text: "Progres juz kini dihitung per halaman yang selesai disetorkan. Persentase sebagian siswa bisa turun karena juz yang baru sebagian tidak lagi dihitung penuh.",
+				text: "Progres kini dihitung dari hafalan yang benar-benar selesai disetorkan: per halaman untuk target juz, per ayat untuk target surah. Persentase sebagian siswa bisa turun karena juz atau surah yang baru sebagian tidak lagi dihitung penuh.",
 			},
 			{
 				kind: "Perbaikan",
