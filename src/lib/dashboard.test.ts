@@ -144,3 +144,13 @@ test("isCalendarDate accepts real dates only", () => {
 		expect(isCalendarDate(bad)).toBe(false);
 	}
 });
+
+test("works on Node 20, which has no Map.groupBy", () => {
+	const original = Map.groupBy;
+	Reflect.deleteProperty(Map, "groupBy");
+	try {
+		expect(() => buildDashboard([], [], "2026-12-31")).not.toThrow();
+	} finally {
+		Map.groupBy = original;
+	}
+});

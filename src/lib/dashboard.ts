@@ -89,13 +89,26 @@ function countByDay(
 	return [...counts.values()];
 }
 
+/** Written out because Map.groupBy is missing in Node 20, which production may run. */
+function groupByStudent(
+	records: readonly SetoranRow[],
+): Map<string, SetoranRow[]> {
+	const groups = new Map<string, SetoranRow[]>();
+	for (const record of records) {
+		const own = groups.get(record.siswaId);
+		if (own) own.push(record);
+		else groups.set(record.siswaId, [record]);
+	}
+	return groups;
+}
+
 /** Everything Beranda shows, small enough to send to a phone at once. */
 export function buildDashboard(
 	students: readonly (SiswaData & { id: string })[],
 	records: readonly SetoranRow[],
 	today: string,
 ): DashboardData {
-	const byStudent = Map.groupBy(records, (r) => r.siswaId);
+	const byStudent = groupByStudent(records);
 	return {
 		students: students.map((student) => {
 			const own = byStudent.get(student.id) ?? [];
