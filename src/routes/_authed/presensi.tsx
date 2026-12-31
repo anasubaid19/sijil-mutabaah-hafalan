@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { LoadError } from "@/components/load-error";
 import { PageHeader } from "@/components/layout/page-header";
 import {
 	AlertDialog,
@@ -16,22 +17,28 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import {
+	bulkPresentMessage,
+	PRESENSI_STATUSES,
+	type PresensiStatus,
+	withoutAttendance,
+} from "@/lib/attendance";
+import {
+	loadAttendance,
+	markPresentIfMissing,
+	type Presensi,
+	removeMarks,
+	replaceMark,
+	restoreMarks,
+	toggleMark,
+} from "@/lib/attendance-client";
+import { fetchJson } from "@/lib/fetch-json";
 import { localDateString } from "@/lib/utils";
 
 interface Siswa {
 	id: string;
 	nama: string;
 }
-
-interface Presensi {
-	id: string;
-	siswaId: string;
-	tanggal: string;
-	status: string;
-}
-
-const PRESENSI_STATUSES = ["Hadir", "Izin", "Sakit", "Alpha"] as const;
-type PresensiStatus = (typeof PRESENSI_STATUSES)[number];
 
 const CHIP_COLORS: Record<PresensiStatus, string> = {
 	Hadir:
@@ -60,6 +67,7 @@ function PresensiPage() {
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
 	const [presensiList, setPresensiList] = useState<Presensi[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [resetOpen, setResetOpen] = useState(false);
 	const [search, setSearch] = useState("");
@@ -75,13 +83,15 @@ function PresensiPage() {
 	useEffect(() => {
 		async function load() {
 			try {
-				const [sRes, pRes] = await Promise.all([
-					fetch("/api/siswa"),
-					fetch(`/api/presensi?tanggal=${today}`),
+				const [students, marks] = await Promise.all([
+					fetchJson<Siswa[]>("/api/siswa"),
+					loadAttendance(today),
 				]);
-				if (sRes.ok) setSiswaList(await sRes.json());
-				if (pRes.ok) setPresensiList(await pRes.json());
-			} catch {}
+				setSiswaList(students);
+				setPresensiList(marks);
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -94,33 +104,8 @@ function PresensiPage() {
 		async (siswaId: string, status: PresensiStatus) => {
 			setRowFeedback((prev) => ({ ...prev, [siswaId]: "saving" }));
 			try {
-				const existing = presensiMap.get(siswaId);
-				if (existing && existing.status === status) {
-					const res = await fetch(`/api/presensi?id=${existing.id}`, {
-						method: "DELETE",
-					});
-					if (!res.ok) throw new Error("delete failed");
-					setPresensiList((prev) => prev.filter((p) => p.siswaId !== siswaId));
-				} else if (existing) {
-					const res = await fetch("/api/presensi", {
-						method: "PUT",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({ id: existing.id, status }),
-					});
-					if (!res.ok) throw new Error("update failed");
-					setPresensiList((prev) =>
-						prev.map((p) => (p.siswaId === siswaId ? { ...p, status } : p)),
-					);
-				} else {
-					const res = await fetch("/api/presensi", {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({ siswaId, tanggal: today, status }),
-					});
-					if (!res.ok) throw new Error("create failed");
-					const row = await res.json();
-					setPresensiList((prev) => [...prev, row]);
-				}
+				const mark = await toggleMark(presensiList, siswaId, today, status);
+				setPresensiList((prev) => replaceMark(prev, siswaId, mark));
 				setRowFeedback((prev) => ({ ...prev, [siswaId]: "saved" }));
 				window.setTimeout(() => {
 					setRowFeedback((prev) => {
@@ -134,78 +119,54 @@ function PresensiPage() {
 				toast.error("Presensi gagal disimpan. Periksa koneksi dan coba lagi.");
 			}
 		},
-		[today, presensiMap],
+		[today, presensiList],
 	);
 
 	const markAllPresent = useCallback(async () => {
 		setBusy(true);
 		try {
-			const promises = siswaList
-				.filter(
-					(s) =>
-						!presensiMap.has(s.id) ||
-						presensiMap.get(s.id)?.status !== "Hadir",
-				)
-				.map(async (s) => {
-					const existing = presensiMap.get(s.id);
-					if (existing) {
-						return fetch("/api/presensi", {
-							method: "PUT",
-							headers: { "Content-Type": "application/json" },
-							body: JSON.stringify({ id: existing.id, status: "Hadir" }),
-						});
-					}
-					return fetch("/api/presensi", {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							siswaId: s.id,
-							tanggal: today,
-							status: "Hadir",
-						}),
-					});
-				});
-			await Promise.all(promises);
-			const pRes = await fetch(`/api/presensi?tanggal=${today}`);
-			if (pRes.ok) setPresensiList(await pRes.json());
-			toast.success("Semua siswa ditandai Hadir");
+			const unmarked = withoutAttendance(siswaList, presensiList);
+			const failed = await markPresentIfMissing(unmarked, today);
+			const marks = await loadAttendance(today);
+			setPresensiList(marks);
+			if (failed > 0) {
+				toast.error(`Presensi ${failed} siswa gagal disimpan. Coba lagi.`);
+				return;
+			}
+			const absent = marks.filter((p) => p.status !== "Hadir").length;
+			toast.success(bulkPresentMessage(unmarked.length, absent));
 		} catch {
 			toast.error("Gagal menyimpan presensi");
 		} finally {
 			setBusy(false);
 		}
-	}, [siswaList, presensiMap, today]);
+	}, [siswaList, presensiList, today]);
 
 	const resetPresensi = useCallback(async () => {
 		const snapshot = [...presensiList];
 		setBusy(true);
 		try {
-			const promises = snapshot.map((p) =>
-				fetch(`/api/presensi?id=${p.id}`, { method: "DELETE" }),
-			);
-			await Promise.all(promises);
-			setPresensiList([]);
+			const failed = await removeMarks(snapshot);
+			setPresensiList(await loadAttendance(today));
+			if (failed > 0) {
+				toast.error(`Presensi ${failed} siswa gagal dihapus. Coba lagi.`);
+				return;
+			}
 			toast.success("Presensi hari ini dikosongkan", {
 				action: {
 					label: "Batalkan",
 					onClick: async () => {
 						try {
-							await Promise.all(
-								snapshot.map((p) =>
-									fetch("/api/presensi", {
-										method: "POST",
-										headers: { "Content-Type": "application/json" },
-										body: JSON.stringify({
-											siswaId: p.siswaId,
-											tanggal: p.tanggal,
-											status: p.status,
-										}),
-									}),
-								),
-							);
-							const pRes = await fetch(`/api/presensi?tanggal=${today}`);
-							if (pRes.ok) setPresensiList(await pRes.json());
-						} catch {}
+							const notRestored = await restoreMarks(snapshot);
+							setPresensiList(await loadAttendance(today));
+							if (notRestored > 0) {
+								toast.error(
+									`Presensi ${notRestored} siswa gagal dikembalikan.`,
+								);
+							}
+						} catch {
+							toast.error("Presensi gagal dikembalikan. Periksa koneksi.");
+						}
 					},
 				},
 			});
@@ -237,6 +198,8 @@ function PresensiPage() {
 			</div>
 		);
 	}
+
+	if (loadError) return <LoadError />;
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-5 pb-20 md:pb-6">

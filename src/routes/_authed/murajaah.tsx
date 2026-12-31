@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { HafalanMap } from "@/components/hafalan-map";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
 import { MurajaahInsight } from "@/components/murajaah-insight";
@@ -34,11 +35,13 @@ import {
 } from "@/lib/surah-data";
 import {
 	calcProgress,
+	formatAmount,
 	nextPositionFromList,
 	nextAfter,
 	type SetoranData,
 } from "@/lib/progress";
-import type { AyatRange, ReviewRecord } from "@/lib/murajaah-stats";
+import type { MapRecord } from "@/lib/hafalan-map";
+import type { AyatRange } from "@/lib/murajaah-stats";
 import { saveSetoran } from "@/lib/setoran-client";
 import { localDateString } from "@/lib/utils";
 
@@ -47,6 +50,7 @@ interface Siswa {
 	nama: string;
 	hafalan: number;
 	target: number;
+	juzAwal?: number[];
 }
 
 const JENIS_MURAJAAH = [
@@ -110,7 +114,7 @@ interface FormBodyProps {
 	acEndActive: number;
 	setAcEndActive: (v: number) => void;
 	setLintasAcEnd: (v: Surah[]) => void;
-	reviewRecords: ReviewRecord[] | null;
+	reviewRecords: MapRecord[] | null;
 	handleInsightPick: (surahName: string, range: AyatRange) => void;
 }
 
@@ -175,6 +179,23 @@ function FormBody(props: FormBodyProps) {
 					today={localDateString()}
 					onPick={props.handleInsightPick}
 				/>
+			)}
+
+			{props.reviewRecords && (
+				<details className="rounded-xl bg-muted/50">
+					<summary className="flex min-h-11 cursor-pointer items-center px-4 py-2.5 text-sm font-semibold">
+						Peta hafalan per halaman
+					</summary>
+					<div className="px-4 pb-4">
+						<HafalanMap
+							key={props.selectedSiswa}
+							records={props.reviewRecords}
+							juzAwal={props.selectedSiswaData?.juzAwal ?? []}
+							today={localDateString()}
+							onPick={props.handleInsightPick}
+						/>
+					</div>
+				</details>
 			)}
 
 			<div className="space-y-2">
@@ -532,7 +553,7 @@ function MurajaahPage() {
 	const [lintasSampaiAyat, setLintasSampaiAyat] = useState("");
 	const [lintasAcEnd, setLintasAcEnd] = useState<Surah[]>([]);
 	const [lintasSampaiError, setLintasSampaiError] = useState("");
-	const [setoranList, setSetoranList] = useState<ReviewRecord[]>([]);
+	const [setoranList, setSetoranList] = useState<MapRecord[]>([]);
 	const [loadedFor, setLoadedFor] = useState("");
 	const [acActive, setAcActive] = useState(0);
 	const [acEndActive, setAcEndActive] = useState(0);
@@ -544,7 +565,7 @@ function MurajaahPage() {
 				throw new Error();
 			})
 			.then(setSiswaList)
-			.catch(() => {});
+			.catch(() => toast.error("Daftar siswa gagal dimuat. Periksa koneksi dan muat ulang."));
 	}, []);
 
 	useEffect(() => {
@@ -557,7 +578,7 @@ function MurajaahPage() {
 				if (r.ok) return r.json();
 				throw new Error();
 			})
-			.then((data: ReviewRecord[]) => {
+			.then((data: MapRecord[]) => {
 				setSetoranList(data);
 				setLoadedFor(selectedSiswa);
 				const next = nextPositionFromList(data, "Murajaah");
@@ -567,7 +588,7 @@ function MurajaahPage() {
 					setDariAyat(String(next.ayat));
 				}
 			})
-			.catch(() => {});
+			.catch(() => toast.error("Riwayat setoran gagal dimuat. Periksa ayat awal sebelum menyimpan."));
 	}, [selectedSiswa]);
 
 	function handleInsightPick(surahName: string, [start, end]: AyatRange) {
@@ -744,7 +765,7 @@ function MurajaahPage() {
 					throw new Error();
 				})
 				.then(setSetoranList)
-				.catch(() => {});
+				.catch(() => toast.error("Riwayat setoran belum diperbarui. Muat ulang halaman."));
 		}
 
 		showSubmissionSuccess({
@@ -858,7 +879,7 @@ function MurajaahPage() {
 		setMushafMobileOpen,
 		juz: computeJuz(),
 		terhafal: prog
-			? `${prog.current} ${prog.unit.toLowerCase()} terhafal`
+			? `${formatAmount(prog.current)} ${prog.unit.toLowerCase()} terhafal`
 			: "",
 		acActive,
 		setAcActive,

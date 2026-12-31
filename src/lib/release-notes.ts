@@ -30,6 +30,33 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
 	{
+		id: "2026-12-31-peta-hafalan",
+		date: "2026-12-31",
+		title: "Peta hafalan per halaman mushaf",
+		items: [
+			{
+				kind: "Fitur baru",
+				text: "Halaman Murajaah dan portal orang tua kini menampilkan peta 604 halaman mushaf: mana yang sudah hafal, baru sebagian, perlu diulang, dan disetorkan hari ini.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Juz yang sudah dihafal sebelum memakai Sijil bisa ditandai di Edit Siswa supaya ikut tampil di peta.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Progres juz kini dihitung per halaman yang selesai disetorkan. Persentase sebagian siswa bisa turun karena juz yang baru sebagian tidak lagi dihitung penuh.",
+			},
+			{
+				kind: "Perbaikan",
+				text: "Tombol Semua Hadir tidak lagi mengubah siswa yang sudah ditandai Izin, Sakit, atau Alpha.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "ID Siswa bisa diganti dari daftar siswa bila tersebar ke orang yang tidak berhak.",
+			},
+		],
+	},
+	{
 		id: "2026-12-30-riwayat-murajaah",
 		date: "2026-12-30",
 		title: "Lihat surah yang jarang dimurajaah",

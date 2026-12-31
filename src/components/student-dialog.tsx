@@ -10,6 +10,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { JuzPicker } from "@/components/juz-picker";
 import { SURAH_DATA } from "@/lib/surah-data";
 
 export interface Siswa {
@@ -22,6 +23,7 @@ export interface Siswa {
 	ziyadah: number;
 	murajaah: number;
 	mulaiHafalan?: string;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -46,6 +48,7 @@ export function StudentDialog({
 	const [metode, setMetode] = useState<"juz" | "surah">("juz");
 	const [targetFrom, setTargetFrom] = useState("1");
 	const [targetTo, setTargetTo] = useState("30");
+	const [juzAwal, setJuzAwal] = useState<number[]>([]);
 	const [saving, setSaving] = useState(false);
 
 	useEffect(() => {
@@ -53,6 +56,7 @@ export function StudentDialog({
 		if (editingSiswa) {
 			setNama(editingSiswa.nama);
 			setUmur(editingSiswa.umur?.toString() || "");
+			setJuzAwal(editingSiswa.juzAwal ?? []);
 			const m = (editingSiswa.metodeProgress === "surah" ? "surah" : "juz") as
 				| "juz"
 				| "surah";
@@ -73,6 +77,7 @@ export function StudentDialog({
 		} else {
 			setNama("");
 			setUmur("");
+			setJuzAwal([]);
 			setMetode("juz");
 			setTargetFrom("1");
 			setTargetTo("30");
@@ -101,6 +106,7 @@ export function StudentDialog({
 			mulaiHafalan: from,
 			target: Number.parseInt(targetTo, 10) || 30,
 			metodeProgress: metode,
+			juzAwal,
 		};
 
 		try {
@@ -131,7 +137,7 @@ export function StudentDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg bg-card text-card-foreground">
+			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg bg-card text-card-foreground">
 				<DialogHeader>
 					<DialogTitle>
 						{editingSiswa ? "Edit Siswa" : "Tambah Siswa"}
@@ -250,6 +256,7 @@ export function StudentDialog({
 							)}
 						</div>
 					</div>
+					<JuzPicker value={juzAwal} onChange={setJuzAwal} />
 					<DialogFooter>
 						<Button
 							type="button"

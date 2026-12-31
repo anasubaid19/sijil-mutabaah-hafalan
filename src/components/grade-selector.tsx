@@ -6,8 +6,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-
-export const GRADES = ["Jayyid", "Jayyid Jiddan", "Mumtaz", "Mutqin"] as const;
+import { GRADES } from "@/lib/grades";
 
 const GRADE_DESCRIPTIONS: Record<(typeof GRADES)[number], string> = {
 	Jayyid: "Baik, tetapi masih memerlukan beberapa koreksi.",

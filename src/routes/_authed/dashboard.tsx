@@ -18,7 +18,9 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
+import { toast } from "sonner";
 import { MushafPanel } from "@/components/mushaf-panel";
+import { LoadError } from "@/components/load-error";
 import { PageHeader } from "@/components/layout/page-header";
 import {
 	AlertDialog,
@@ -32,7 +34,23 @@ import {
 } from "@/components/ui/alert-dialog";
 import { GettingStarted } from "@/components/getting-started";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { calcProgress, getSurahName } from "@/lib/progress";
+import {
+	bulkPresentMessage,
+	PRESENSI_STATUSES,
+	type PresensiStatus,
+	withoutAttendance,
+} from "@/lib/attendance";
+import {
+	loadAttendance,
+	markPresentIfMissing,
+	type Presensi,
+	removeMarks,
+	replaceMark,
+	toggleMark,
+} from "@/lib/attendance-client";
+import { fetchJson } from "@/lib/fetch-json";
+import { GRADE_COLORS, isWeakGrade, latestRecord } from "@/lib/grades";
+import { calcProgress, formatAmount, getSurahName } from "@/lib/progress";
 import { cn, localDateString } from "@/lib/utils";
 
 interface Siswa {
@@ -41,6 +59,7 @@ interface Siswa {
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string | null;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -56,19 +75,10 @@ interface Setoran {
 	ayatAkhir: number;
 	status: string;
 	isMutqin?: boolean;
-}
-
-interface Presensi {
-	id: string;
-	siswaId: string;
-	tanggal: string;
-	status: string;
+	createdAt?: string;
 }
 
 type IconSvgObject = IconSvgElement;
-
-const PRESENSI_STATUSES = ["Hadir", "Izin", "Sakit", "Alpha"] as const;
-type PresensiStatus = (typeof PRESENSI_STATUSES)[number];
 
 const CHIP_COLORS: Record<PresensiStatus, string> = {
 	Hadir:
@@ -83,12 +93,6 @@ const CHIP_ACTIVE: Record<PresensiStatus, string> = {
 	Izin: "ring-2 ring-system-blue bg-system-blue/25",
 	Sakit: "ring-2 ring-system-orange bg-system-orange/25",
 	Alpha: "ring-2 ring-system-red bg-system-red/25",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-	Lancar: "bg-system-green/15 text-system-green",
-	"Mulai Lancar": "bg-system-orange/15 text-system-orange",
-	"Tidak Lancar": "bg-system-red/15 text-system-red",
 };
 
 export const Route = createFileRoute("/_authed/dashboard")({
@@ -115,9 +119,11 @@ function DashboardPage() {
 	const [setoranList, setSetoranList] = useState<Setoran[]>([]);
 	const [presensiList, setPresensiList] = useState<Presensi[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 	const [mushafOpen, setMushafOpen] = useState(false);
 	const [chartType, setChartType] = useState<"bar" | "line">("bar");
 	const [chartRange, setChartRange] = useState<"week" | "month">("week");
+	const [isSavingAll, setIsSavingAll] = useState(false);
 	const [resetOpen, setResetOpen] = useState(false);
 	const [showAllQueue, setShowAllQueue] = useState(false);
 	const [announce, setAnnounce] = useState("");
@@ -135,15 +141,17 @@ function DashboardPage() {
 	useEffect(() => {
 		async function load() {
 			try {
-				const [sRes, stRes, pRes] = await Promise.all([
-					fetch("/api/siswa"),
-					fetch("/api/setoran"),
-					fetch(`/api/presensi?tanggal=${today}`),
+				const [students, records, marks] = await Promise.all([
+					fetchJson<Siswa[]>("/api/siswa"),
+					fetchJson<Setoran[]>("/api/setoran"),
+					loadAttendance(today),
 				]);
-				if (sRes.ok) setSiswaList(await sRes.json());
-				if (stRes.ok) setSetoranList(await stRes.json());
-				if (pRes.ok) setPresensiList(await pRes.json());
-			} catch {}
+				setSiswaList(students);
+				setSetoranList(records);
+				setPresensiList(marks);
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -205,92 +213,61 @@ function DashboardPage() {
 		)
 		.slice(0, 8);
 
-	const attentionNeeded = siswaList.filter((s) => {
-		const recent = setoranList
-			.filter((r) => r.siswaId === s.id)
-			.sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-			.slice(0, 3);
-		return recent.some((r) => r.status === "Tidak Lancar");
+	const attentionNeeded = siswaList.flatMap((siswa) => {
+		const last = latestRecord(setoranList.filter((r) => r.siswaId === siswa.id));
+		return last && isWeakGrade(last.status) ? [{ siswa, last }] : [];
 	});
 
 	const handlePresensiChange = useCallback(
 		async (siswaId: string, status: PresensiStatus) => {
-			const existing = todayPresensiMap.get(siswaId);
 			const nama = siswaList.find((s) => s.id === siswaId)?.nama;
-
-			if (existing && existing.status === status) {
-				await fetch(`/api/presensi?id=${existing.id}`, { method: "DELETE" });
-				setPresensiList((prev) => prev.filter((p) => p.siswaId !== siswaId));
-				setAnnounce(`Presensi ${nama} dihapus`);
-				return;
-			}
-
-			if (existing) {
-				const res = await fetch("/api/presensi", {
-					method: "PUT",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ id: existing.id, status }),
-				});
-				if (res.ok) {
-					setPresensiList((prev) =>
-						prev.map((p) => (p.siswaId === siswaId ? { ...p, status } : p)),
-					);
-					setAnnounce(`${nama}: ${status}`);
-				}
-			} else {
-				const res = await fetch("/api/presensi", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ siswaId, tanggal: today, status }),
-				});
-				if (res.ok) {
-					const row = await res.json();
-					setPresensiList((prev) => [...prev, row]);
-					setAnnounce(`${nama}: ${status}`);
-				}
+			try {
+				const mark = await toggleMark(presensiList, siswaId, today, status);
+				setPresensiList((prev) => replaceMark(prev, siswaId, mark));
+				setAnnounce(mark ? `${nama}: ${status}` : `Presensi ${nama} dihapus`);
+			} catch {
+				toast.error(
+					`Presensi ${nama} gagal disimpan. Periksa koneksi dan coba lagi.`,
+				);
 			}
 		},
-		[today, todayPresensiMap, siswaList],
+		[today, presensiList, siswaList],
 	);
 
 	const markAllPresent = useCallback(async () => {
-		const promises = siswaList
-			.filter(
-				(s) =>
-					!todayPresensiMap.has(s.id) ||
-					todayPresensiMap.get(s.id)?.status !== "Hadir",
-			)
-			.map(async (s) => {
-				const existing = todayPresensiMap.get(s.id);
-				if (existing) {
-					return fetch("/api/presensi", {
-						method: "PUT",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({ id: existing.id, status: "Hadir" }),
-					});
-				}
-				return fetch("/api/presensi", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						siswaId: s.id,
-						tanggal: today,
-						status: "Hadir",
-					}),
-				});
-			});
-		await Promise.all(promises);
-		const pRes = await fetch(`/api/presensi?tanggal=${today}`);
-		if (pRes.ok) setPresensiList(await pRes.json());
-	}, [siswaList, todayPresensiMap, today]);
+		setIsSavingAll(true);
+		try {
+			const unmarked = withoutAttendance(siswaList, presensiList);
+			const failed = await markPresentIfMissing(unmarked, today);
+			const marks = await loadAttendance(today);
+			setPresensiList(marks);
+			if (failed > 0) {
+				toast.error(`Presensi ${failed} siswa gagal disimpan. Coba lagi.`);
+				return;
+			}
+			const absent = marks.filter((p) => p.status !== "Hadir").length;
+			toast.success(bulkPresentMessage(unmarked.length, absent));
+		} catch {
+			toast.error("Presensi gagal disimpan. Periksa koneksi dan coba lagi.");
+		} finally {
+			setIsSavingAll(false);
+		}
+	}, [siswaList, presensiList, today]);
 
 	const resetPresensi = useCallback(async () => {
-		const promises = presensiList.map((p) =>
-			fetch(`/api/presensi?id=${p.id}`, { method: "DELETE" }),
-		);
-		await Promise.all(promises);
-		setPresensiList([]);
-	}, [presensiList]);
+		setIsSavingAll(true);
+		try {
+			const failed = await removeMarks(presensiList);
+			setPresensiList(await loadAttendance(today));
+			if (failed > 0) {
+				toast.error(`Presensi ${failed} siswa gagal dihapus. Coba lagi.`);
+			}
+		} catch {
+			toast.error("Presensi gagal dihapus. Periksa koneksi dan coba lagi.");
+		} finally {
+			setIsSavingAll(false);
+		}
+	}, [presensiList, today]);
 
 	if (loading) {
 		return (
@@ -299,6 +276,8 @@ function DashboardPage() {
 			</div>
 		);
 	}
+
+	if (loadError) return <LoadError />;
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-5 pb-20 md:pb-6">
@@ -414,6 +393,7 @@ function DashboardPage() {
 							size="sm"
 							className="flex-1 sm:flex-none"
 							onClick={markAllPresent}
+							disabled={isSavingAll}
 						>
 							Semua Hadir
 						</Button>
@@ -422,6 +402,7 @@ function DashboardPage() {
 							size="sm"
 							className="flex-1 sm:flex-none"
 							onClick={() => setResetOpen(true)}
+							disabled={isSavingAll}
 						>
 							Atur Ulang
 						</Button>
@@ -799,7 +780,7 @@ function DashboardPage() {
 									<div className="flex items-center gap-2 shrink-0">
 										<span
 											className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-												STATUS_COLORS[r.status] ?? ""
+												GRADE_COLORS[r.status] ?? ""
 											}`}
 										>
 											{r.status}
@@ -820,12 +801,7 @@ function DashboardPage() {
 				<div className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)]">
 					<h2 className="mb-4 text-base font-semibold">Perlu Perhatian</h2>
 					<div className="space-y-3">
-						{attentionNeeded.map((s) => {
-							const recent = setoranList
-								.filter((r) => r.siswaId === s.id)
-								.sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-								.slice(0, 1);
-							const last = recent[0];
+						{attentionNeeded.map(({ siswa: s, last }) => {
 							const prog = calcProgress(
 								s,
 								setoranList.filter((r) => r.siswaId === s.id),
@@ -838,16 +814,16 @@ function DashboardPage() {
 									<div>
 										<p className="text-sm font-semibold">{s.nama}</p>
 										<p className="text-xs text-muted-foreground">
-											{last?.status} — {fmtDate(last?.tanggal)}
+											{last.status} — {fmtDate(last.tanggal)}
 											{!prog.noTarget && ` • ${prog.pct}%`}
 										</p>
 									</div>
 									<span
 										className={`rounded-full px-3 py-1 text-xs font-semibold ${
-											STATUS_COLORS[last?.status ?? ""] ?? ""
+											GRADE_COLORS[last.status] ?? ""
 										}`}
 									>
-										{last?.status}
+										{last.status}
 									</span>
 								</div>
 							);
@@ -888,7 +864,7 @@ function DashboardPage() {
 											<span className="text-xs text-muted-foreground">
 												{item.noTarget
 													? "Belum ada target"
-													: `${item.current}/${item.target} ${item.unit.toLowerCase()} (${item.pct}%)`}
+													: `${formatAmount(item.current)}/${item.target} ${item.unit.toLowerCase()} (${item.pct}%)`}
 											</span>
 										</div>
 										{!item.noTarget && (

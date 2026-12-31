@@ -8,6 +8,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { JUZ_START_PAGES, juzForPage, TOTAL_PAGES } from "@/lib/mushaf-pages";
 import { SURAH_DATA } from "@/lib/surah-data";
 
 interface MushafPanelProps {
@@ -32,29 +33,14 @@ interface AyahRef {
 	ayat: number;
 }
 
-const TOTAL_PAGES = 604;
 const SVG_BASE = "https://api.islamic.app/v1/mushaf/page";
 const ZOOM_MIN = 60;
 const ZOOM_MAX = 200;
 const ZOOM_STEP = 20;
 const SWIPE_MIN_PX = 60;
 
-// First page of each juz in the 604-page Madinah mushaf.
-const JUZ_START_PAGES = [
-	1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322,
-	342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
-];
-
 function clampPage(p: number): number {
 	return Math.min(TOTAL_PAGES, Math.max(1, p));
-}
-
-function juzForPage(page: number): number {
-	let juz = 1;
-	JUZ_START_PAGES.forEach((start, i) => {
-		if (start <= page) juz = i + 1;
-	});
-	return juz;
 }
 
 function surahNamesForPage(page: number): string {

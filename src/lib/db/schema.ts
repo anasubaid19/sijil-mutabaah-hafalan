@@ -88,6 +88,8 @@ export const siswa = pgTable("siswa", {
 	hafalan: integer("hafalan").notNull().default(0),
 	target: integer("target").notNull().default(0),
 	mulaiHafalan: varchar("mulai_hafalan", { length: 50 }),
+	/** Juz memorised before the student was recorded in Sijil. */
+	juzAwal: integer("juz_awal").array().notNull().default([]),
 	metodeProgress: varchar("metode_progress", { length: 10 })
 		.notNull()
 		.default("juz"),

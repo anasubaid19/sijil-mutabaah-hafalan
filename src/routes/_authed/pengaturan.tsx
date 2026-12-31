@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type Siswa, StudentDialog } from "@/components/student-dialog";
 import { StudentList } from "@/components/student-list";
+import { LoadError } from "@/components/load-error";
 import { PageHeader } from "@/components/layout/page-header";
 import {
 	Accordion,
@@ -577,6 +578,7 @@ function PengaturanPage() {
 	const [profile, setProfile] = useState<UserProfile | null>(null);
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 
 	// Profile
 	const [nama, setNama] = useState("");
@@ -621,6 +623,9 @@ function PengaturanPage() {
 					fetch("/api/siswa"),
 					fetch("/api/school-profile"),
 				]);
+				if (![pRes, sRes, scRes].every((res) => res.ok)) {
+					throw new Error("load failed");
+				}
 				if (pRes.ok) {
 					const p = await pRes.json();
 					setProfile(p);
@@ -645,7 +650,9 @@ function PengaturanPage() {
 				const savedAccordion =
 					requestedTab ?? localStorage.getItem("sijil_accordion_open");
 				setAccordionValue(savedAccordion ? [savedAccordion] : []);
-			} catch {}
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 			// Deep link such as /pengaturan?tab=manajemen-data#kelola-siswa: the accordion body only exists once open.
 			const anchor = window.location.hash.slice(1);
@@ -754,7 +761,15 @@ function PengaturanPage() {
 		if (res.ok) {
 			toast.success("Siswa dihapus");
 			setSiswaList((prev) => prev.filter((s) => s.id !== id));
+		} else {
+			toast.error("Siswa gagal dihapus. Coba lagi.");
 		}
+	}
+
+	function replaceStudentId(id: string, studentId: string) {
+		setSiswaList((prev) =>
+			prev.map((s) => (s.id === id ? { ...s, studentId } : s)),
+		);
 	}
 
 	function openAddSiswa() {
@@ -851,6 +866,8 @@ function PengaturanPage() {
 			</div>
 		);
 	}
+	if (loadError) return <LoadError />;
+
 
 	const profileDirty =
 		nama !== (profile?.nama ?? "") ||
@@ -917,6 +934,7 @@ function PengaturanPage() {
 					onEdit={openEditSiswa}
 					onDelete={(id) => setSiswaToDelete(id)}
 					onAdd={openAddSiswa}
+					onStudentIdReset={replaceStudentId}
 				/>
 			</section>
 		</div>

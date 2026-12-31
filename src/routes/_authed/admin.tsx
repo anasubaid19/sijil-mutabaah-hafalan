@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/start-server-core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -69,6 +70,7 @@ export const Route = createFileRoute("/_authed/admin")({
 function AdminPage() {
 	const [stats, setStats] = useState<Stats | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 
 	const [configOpen, setConfigOpen] = useState(false);
 	const [botToken, setBotToken] = useState("");
@@ -87,6 +89,7 @@ function AdminPage() {
 					fetch("/api/admin-stats"),
 					fetch("/api/admin-config"),
 				]);
+				if (!statsRes.ok || !configRes.ok) throw new Error("load failed");
 				if (statsRes.ok) setStats(await statsRes.json());
 				if (configRes.ok) {
 					const cfg = await configRes.json();
@@ -99,7 +102,9 @@ function AdminPage() {
 						setConfigOpen(true);
 					}
 				}
-			} catch {}
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -127,7 +132,9 @@ function AdminPage() {
 				}
 				onlineIdsRef.current = nowIds;
 				setStats(next);
-			} catch {}
+			} catch {
+				// Background refresh: keep the last numbers and try again on the next round.
+			}
 		}
 		const id = setInterval(poll, STATS_POLL_MS);
 		return () => clearInterval(id);
@@ -199,6 +206,8 @@ function AdminPage() {
 			</div>
 		);
 	}
+	if (loadError) return <LoadError />;
+
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6">

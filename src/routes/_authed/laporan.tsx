@@ -26,6 +26,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -40,6 +41,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { fetchJson } from "@/lib/fetch-json";
+import { GRADE_COLORS } from "@/lib/grades";
 import { calcProgress } from "@/lib/progress";
 import { SURAH_DATA } from "@/lib/surah-data";
 import { localDateString, localMonthString } from "@/lib/utils";
@@ -50,6 +53,7 @@ interface Siswa {
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string | null;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -68,12 +72,6 @@ interface Setoran {
 	catatan?: string;
 	isMutqin?: boolean;
 }
-
-const STATUS_COLORS: Record<string, string> = {
-	Lancar: "bg-system-green/15 text-system-green",
-	"Mulai Lancar": "bg-system-orange/15 text-system-orange",
-	"Tidak Lancar": "bg-system-red/15 text-system-red",
-};
 
 const PIE_COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--destructive)"];
 
@@ -126,6 +124,7 @@ function LaporanPage() {
 	const [modalSiswa, setModalSiswa] = useState<Siswa | null>(null);
 	const [halaqahName, setHalaqahName] = useState<string>("");
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState(false);
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [presensiExportOpen, setPresensiExportOpen] = useState(false);
 	const [studentSearch, setStudentSearch] = useState("");
@@ -144,24 +143,25 @@ function LaporanPage() {
 		if (res.ok) {
 			toast.success("Setoran dihapus");
 			setSetoranList((prev) => prev.filter((s) => s.id !== id));
+		} else {
+			toast.error("Setoran gagal dihapus. Coba lagi.");
 		}
 	}
 
 	useEffect(() => {
 		async function load() {
 			try {
-				const [sRes, stRes, pRes] = await Promise.all([
-					fetch("/api/siswa"),
-					fetch("/api/setoran"),
-					fetch("/api/user-profile"),
+				const [students, records, profile] = await Promise.all([
+					fetchJson<Siswa[]>("/api/siswa"),
+					fetchJson<Setoran[]>("/api/setoran"),
+					fetchJson<{ halaqah?: string } | null>("/api/user-profile"),
 				]);
-				if (sRes.ok) setSiswaList(await sRes.json());
-				if (stRes.ok) setSetoranList(await stRes.json());
-				if (pRes.ok) {
-					const profile = await pRes.json();
-					if (profile?.halaqah) setHalaqahName(profile.halaqah);
-				}
-			} catch {}
+				setSiswaList(students);
+				setSetoranList(records);
+				if (profile?.halaqah) setHalaqahName(profile.halaqah);
+			} catch {
+				setLoadError(true);
+			}
 			setLoading(false);
 		}
 		load();
@@ -329,6 +329,8 @@ function LaporanPage() {
 			</div>
 		);
 	}
+
+	if (loadError) return <LoadError />;
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6 print:space-y-4 print:pb-0">
@@ -498,7 +500,7 @@ function LaporanPage() {
 									</div>
 									<span
 										className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold shrink-0 ${
-											STATUS_COLORS[lastGrade] ??
+											GRADE_COLORS[lastGrade] ??
 											"bg-muted text-muted-foreground"
 										}`}
 									>
@@ -733,7 +735,7 @@ function LaporanPage() {
 												<div className="flex items-center gap-1.5">
 													<span
 														className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
-															STATUS_COLORS[r.status] ?? ""
+															GRADE_COLORS[r.status] ?? ""
 														}`}
 													>
 														{r.status}
@@ -791,7 +793,7 @@ function LaporanPage() {
 												<td className="py-2 pr-4">
 													<span
 														className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-															STATUS_COLORS[r.status] ?? ""
+															GRADE_COLORS[r.status] ?? ""
 														}`}
 													>
 														{r.status}

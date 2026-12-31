@@ -10,6 +10,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { fetchJson } from "@/lib/fetch-json";
 import { localDateString } from "@/lib/utils";
 
 interface Siswa {
@@ -99,13 +100,12 @@ export function PresensiExportDialog({ open, onOpenChange }: Props) {
 		siswaList.length > 0 && selectedIds.size === siswaList.length;
 
 	useEffect(() => {
-		fetch("/api/siswa")
-			.then((r) => (r.ok ? r.json() : []))
-			.then((list: Siswa[]) => {
+		fetchJson<Siswa[]>("/api/siswa")
+			.then((list) => {
 				setSiswaList(list);
 				setSelectedIds(new Set(list.map((s) => s.id)));
 			})
-			.catch(() => {});
+			.catch(() => toast.error("Daftar siswa gagal dimuat. Tutup lalu buka lagi."));
 	}, []);
 
 	useEffect(() => {

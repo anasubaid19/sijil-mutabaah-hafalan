@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
+import { latestPerStudentDay } from "@/lib/attendance";
 import { verifyParentSession } from "@/lib/auth/parent-session";
 import { db } from "@/lib/db";
 import { presensi, setoran, siswa, userProfile } from "@/lib/db/schema";
 
-function getParentSession(request: Request): { siswaId: string } | null {
+function getParentSession(request: Request): { siswaId: string; studentId: string } | null {
 	const cookie = request.headers.get("cookie") || "";
 	const match = cookie.match(/parent_session=([^;]+)/);
 	if (!match) return null;
@@ -12,7 +13,7 @@ function getParentSession(request: Request): { siswaId: string } | null {
 	if (!payload) return null;
 	const data = JSON.parse(payload);
 	if (Date.now() > data.exp) return null;
-	return { siswaId: data.siswaId };
+	return { siswaId: data.siswaId, studentId: data.studentId };
 }
 
 export const Route = createFileRoute("/api/parent-data")({
@@ -31,6 +32,10 @@ export const Route = createFileRoute("/api/parent-data")({
 
 				if (!siswaData)
 					return Response.json({ error: "Siswa not found" }, { status: 404 });
+
+				// A replaced ID also ends the sessions that were opened with the old one.
+				if (siswaData.studentId !== parent.studentId)
+					return Response.json({ error: "Unauthorized" }, { status: 401 });
 
 				const [musyrifData] = siswaData.musyrifId
 					? await db
@@ -61,13 +66,14 @@ export const Route = createFileRoute("/api/parent-data")({
 						hafalan: siswaData.hafalan,
 						target: siswaData.target,
 						mulaiHafalan: siswaData.mulaiHafalan,
+						juzAwal: siswaData.juzAwal,
 						metodeProgress: siswaData.metodeProgress,
 					},
 					musyrif: musyrifData
 						? { nama: musyrifData.nama, halaqahName: musyrifData.halaqahName }
 						: null,
 					setoran: setoranRows,
-					presensi: presensiRows,
+					presensi: latestPerStudentDay(presensiRows),
 				});
 			},
 		},

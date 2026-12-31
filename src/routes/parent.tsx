@@ -7,15 +7,18 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { HafalanMap } from "@/components/hafalan-map";
 import { Button } from "@/components/ui/button";
-import { calcProgress } from "@/lib/progress";
+import { calcProgress, formatAmount } from "@/lib/progress";
 import { SURAH_DATA } from "@/lib/surah-data";
+import { localDateString } from "@/lib/utils";
 
 interface SiswaData {
 	nama: string;
 	hafalan: number;
 	target: number;
 	mulaiHafalan?: string;
+	juzAwal?: number[];
 	metodeProgress?: string;
 }
 
@@ -36,6 +39,7 @@ interface Setoran {
 	status: string;
 	catatan?: string;
 	juz?: string | null;
+	createdAt?: string;
 }
 
 interface Presensi {
@@ -205,7 +209,7 @@ function ParentDashboard() {
 									<p className="text-[1.75rem] font-bold tabular-nums">{progressPercent}%</p>
 								</div>
 								<p className="mt-1 text-[1.0625rem] font-semibold">
-									Hafalan {prog?.current ?? 0} / {prog?.target ?? 0}{" "}
+									Hafalan {formatAmount(prog?.current ?? 0)} / {prog?.target ?? 0}{" "}
 									{prog ? prog.unit.toLowerCase() : "juz"}
 								</p>
 								<div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-secondary">
@@ -220,6 +224,23 @@ function ParentDashboard() {
 										: "Belum ada hafalan yang tercatat."}
 								</p>
 							</div>
+
+							{/* Peta Hafalan */}
+							<section
+								aria-labelledby="peta-hafalan"
+								className={`${cardClass} p-5`}
+							>
+								<h3 id="peta-hafalan" className="text-headline">
+									Peta Hafalan
+								</h3>
+								<div className="mt-3">
+									<HafalanMap
+										records={setoranList}
+										juzAwal={siswa.juzAwal ?? []}
+										today={localDateString()}
+									/>
+								</div>
+							</section>
 
 							{/* Hafalan Terakhir */}
 							<div className={`${cardClass} p-5`}>

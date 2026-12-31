@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { latestPerStudentDay } from "@/lib/attendance";
+import { sameStudentDay, saveAttendance } from "@/lib/attendance-store";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
 import { presensi, siswa } from "@/lib/db/schema";
@@ -44,7 +46,7 @@ export const Route = createFileRoute("/api/presensi")({
 						.from(presensi)
 						.where(and(...conditions));
 
-					return Response.json(rows);
+					return Response.json(latestPerStudentDay(rows));
 				} catch (e) {
 					console.error("GET /api/presensi error:", e);
 					return Response.json(
@@ -77,15 +79,13 @@ export const Route = createFileRoute("/api/presensi")({
 					if (!owned)
 						return Response.json({ error: "Forbidden" }, { status: 403 });
 
-					const [row] = await db
-						.insert(presensi)
-						.values({
-							siswaId: body.siswaId,
-							tanggal: body.tanggal,
-							status: body.status ?? "Hadir",
-						})
-						.returning();
-					return Response.json(row, { status: 201 });
+					const { row, created } = await saveAttendance({
+						siswaId: body.siswaId,
+						tanggal: body.tanggal,
+						status: body.status ?? "Hadir",
+						onlyIfMissing: body.onlyIfMissing === true,
+					});
+					return Response.json(row, { status: created ? 201 : 200 });
 				} catch (e) {
 					console.error("POST /api/presensi error:", e);
 					return Response.json(
@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/presensi")({
 						return Response.json({ error: "id required" }, { status: 400 });
 
 					const [existing] = await db
-						.select({ siswaId: presensi.siswaId })
+						.select({ siswaId: presensi.siswaId, tanggal: presensi.tanggal })
 						.from(presensi)
 						.where(eq(presensi.id, body.id))
 						.limit(1);
@@ -131,7 +131,7 @@ export const Route = createFileRoute("/api/presensi")({
 					const [row] = await db
 						.update(presensi)
 						.set({ status: body.status })
-						.where(eq(presensi.id, body.id))
+						.where(sameStudentDay(existing.siswaId, existing.tanggal))
 						.returning();
 					return Response.json(row);
 				} catch (e) {
@@ -158,7 +158,7 @@ export const Route = createFileRoute("/api/presensi")({
 						return Response.json({ error: "id required" }, { status: 400 });
 
 					const [existing] = await db
-						.select({ siswaId: presensi.siswaId })
+						.select({ siswaId: presensi.siswaId, tanggal: presensi.tanggal })
 						.from(presensi)
 						.where(eq(presensi.id, id))
 						.limit(1);
@@ -177,7 +177,9 @@ export const Route = createFileRoute("/api/presensi")({
 					if (!owned)
 						return Response.json({ error: "Forbidden" }, { status: 403 });
 
-					await db.delete(presensi).where(eq(presensi.id, id));
+					await db
+						.delete(presensi)
+						.where(sameStudentDay(existing.siswaId, existing.tanggal));
 					return Response.json({ ok: true });
 				} catch (e) {
 					console.error("DELETE /api/presensi error:", e);

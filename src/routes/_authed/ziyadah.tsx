@@ -470,7 +470,7 @@ function ZiyadahPage() {
 				throw new Error();
 			})
 			.then(setSiswaList)
-			.catch(() => {});
+			.catch(() => toast.error("Daftar siswa gagal dimuat. Periksa koneksi dan muat ulang."));
 	}, []);
 
 	useEffect(() => {
@@ -488,7 +488,7 @@ function ZiyadahPage() {
 					setDariAyat(String(next.ayat));
 				}
 			})
-			.catch(() => {});
+			.catch(() => toast.error("Riwayat setoran gagal dimuat. Periksa ayat awal sebelum menyimpan."));
 	}, [selectedSiswa]);
 
 	function handleSurahAChange(val: string) {

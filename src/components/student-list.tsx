@@ -1,8 +1,10 @@
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import { ResetStudentIdDialog } from "@/components/reset-student-id-dialog";
 import type { Siswa } from "@/components/student-dialog";
 import { Button } from "@/components/ui/button";
-import { calcProgress, type SetoranData } from "@/lib/progress";
+import { fetchJson } from "@/lib/fetch-json";
+import { calcProgress, formatAmount, type SetoranData } from "@/lib/progress";
 
 type SetoranRow = SetoranData & { siswaId: string };
 
@@ -11,6 +13,7 @@ interface StudentListProps {
 	onEdit: (s: Siswa) => void;
 	onDelete: (id: string) => void;
 	onAdd?: () => void;
+	onStudentIdReset: (id: string, studentId: string) => void;
 }
 
 function copyToClipboard(text: string) {
@@ -23,17 +26,20 @@ export function StudentList({
 	onEdit,
 	onDelete,
 	onAdd,
+	onStudentIdReset,
 }: StudentListProps) {
 	const [setoranList, setSetoranList] = useState<SetoranRow[]>([]);
+	const [resetting, setResetting] = useState<Siswa | null>(null);
 
 	useEffect(() => {
 		let active = true;
-		fetch("/api/setoran")
-			.then((r) => (r.ok ? r.json() : []))
-			.then((d: SetoranRow[]) => {
+		fetchJson<SetoranRow[]>("/api/setoran")
+			.then((d) => {
 				if (active) setSetoranList(d);
 			})
-			.catch(() => {});
+			.catch(() => {
+				if (active) toast.error("Progres siswa gagal dimuat. Muat ulang halaman.");
+			});
 		return () => {
 			active = false;
 		};
@@ -72,7 +78,7 @@ export function StudentList({
 							<div className="min-w-0">
 								<p className="truncate text-sm font-semibold">{s.nama}</p>
 								<p className="text-xs text-muted-foreground">
-									{prog.current}/{prog.target} {prog.unit.toLowerCase()}
+									{formatAmount(prog.current)}/{prog.target} {prog.unit.toLowerCase()}
 									{s.mulaiHafalan ? ` (dari ${s.mulaiHafalan})` : ""}
 									{s.umur ? ` · ${s.umur} tahun` : ""}
 								</p>
@@ -101,7 +107,7 @@ export function StudentList({
 							/>
 						</div>
 						{s.studentId && (
-							<div className="flex items-center gap-2 rounded-lg bg-background px-3 py-2 text-xs">
+							<div className="flex items-center gap-3 rounded-lg bg-background px-3 py-2 text-xs">
 								<span className="text-muted-foreground">ID:</span>
 								<code className="font-mono font-semibold">{s.studentId}</code>
 								<button
@@ -111,11 +117,23 @@ export function StudentList({
 								>
 									Salin
 								</button>
+								<button
+									type="button"
+									onClick={() => setResetting(s)}
+									className="pointer-coarse:min-h-11 text-primary hover:underline"
+								>
+									Ganti ID
+								</button>
 							</div>
 						)}
 					</div>
 				);
 			})}
+			<ResetStudentIdDialog
+				student={resetting}
+				onClose={() => setResetting(null)}
+				onReset={onStudentIdReset}
+			/>
 		</div>
 	);
 }

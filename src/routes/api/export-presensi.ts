@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFileRoute } from "@tanstack/react-router";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { latestPerStudentDay } from "@/lib/attendance";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/lib/db";
 import { presensi, siswa, userProfile } from "@/lib/db/schema";
@@ -66,7 +67,7 @@ export const Route = createFileRoute("/api/export-presensi")({
 				const selectedIds = selectedSiswa.map((s) => s.id);
 
 				// Fetch presensi
-				const presensiRows = await db
+				const storedRows = await db
 					.select()
 					.from(presensi)
 					.where(
@@ -77,6 +78,7 @@ export const Route = createFileRoute("/api/export-presensi")({
 						),
 					)
 					.orderBy(presensi.tanggal);
+				const presensiRows = latestPerStudentDay(storedRows);
 
 				if (presensiRows.length === 0) {
 					return Response.json(
