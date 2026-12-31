@@ -9,7 +9,7 @@ import {
 } from "./mushaf-pages";
 import { SURAH_DATA } from "./surah-data";
 
-interface SiswaData {
+export interface SiswaData {
 	nama: string;
 	hafalan: number;
 	target: number;
@@ -29,7 +29,7 @@ export interface SetoranData {
 	juz?: string | null;
 }
 
-interface ProgressResult {
+export interface ProgressResult {
 	current: number;
 	target: number;
 	pct: number;
@@ -50,6 +50,12 @@ function recitedAyat(ziyadah: readonly SetoranData[]): boolean[] {
 		}
 	}
 	return recited;
+}
+
+/** Number of different ayat recited as ziyadah. */
+export function countRecitedAyat(records: readonly SetoranData[]): number {
+	const ziyadah = records.filter((r) => r.type === "Ziyadah");
+	return recitedAyat(ziyadah).filter(Boolean).length;
 }
 
 /** Memorised part (0-1) of each juz, index 0 = juz 1. A page counts once every ayah on it is recited. */

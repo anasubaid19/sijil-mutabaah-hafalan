@@ -30,6 +30,25 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
 	{
+		id: "2026-12-31-beranda-baru",
+		date: "2026-12-31",
+		title: "Beranda baru yang lebih ringkas",
+		items: [
+			{
+				kind: "Peningkatan",
+				text: "Beranda kini menampilkan siapa yang masih menunggu setor. Siswa yang paling lama belum setor ada di urutan teratas.",
+			},
+			{
+				kind: "Peningkatan",
+				text: "Di ponsel, presensi dan setoran punya tab sendiri. Ketuk nama siswa untuk mencatat ziyadah, murajaah, atau presensinya.",
+			},
+			{
+				kind: "Fitur baru",
+				text: "Setelah menyimpan setoran dari Beranda, Anda kembali ke Beranda dan melihat siapa giliran berikutnya.",
+			},
+		],
+	},
+	{
 		id: "2026-12-31-peta-hafalan",
 		date: "2026-12-31",
 		title: "Peta hafalan per halaman mushaf",

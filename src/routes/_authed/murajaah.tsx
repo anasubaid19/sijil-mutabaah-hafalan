@@ -42,6 +42,7 @@ import {
 } from "@/lib/progress";
 import type { MapRecord } from "@/lib/hafalan-map";
 import type { AyatRange } from "@/lib/murajaah-stats";
+import { announceSaved, parseSetoranFormSearch } from "@/lib/saved-setoran";
 import { saveSetoran } from "@/lib/setoran-client";
 import { localDateString } from "@/lib/utils";
 
@@ -60,8 +61,7 @@ const JENIS_MURAJAAH = [
 	"Muraja'ah",
 ];
 export const Route = createFileRoute("/_authed/murajaah")({
-	validateSearch: (search: Record<string, unknown>): { siswa?: string } =>
-		typeof search.siswa === "string" ? { siswa: search.siswa } : {},
+	validateSearch: parseSetoranFormSearch,
 	component: MurajaahPage,
 });
 
@@ -523,7 +523,7 @@ function MurajaahPage() {
 	const navigate = useNavigate();
 	const desktopLayout = useMediaQuery("(min-width: 1024px)");
 	const [siswaList, setSiswaList] = useState<Siswa[]>([]);
-	const { siswa: siswaFromSearch } = Route.useSearch();
+	const { siswa: siswaFromSearch, kembali } = Route.useSearch();
 	const [selectedSiswa, setSelectedSiswa] = useState(siswaFromSearch ?? "");
 	const [tanggal, setTanggal] = useState(localDateString());
 	const [jenis, setJenis] = useState("Murajaah Fardi");
@@ -749,6 +749,12 @@ function MurajaahPage() {
 		const savedStudentName =
 			siswaList.find((student) => student.id === savedStudentId)?.nama ?? "siswa";
 
+		if (kembali === "beranda" && !advanceStudent) {
+			announceSaved(savedStudentName);
+			navigate({ to: "/dashboard" });
+			return;
+		}
+
 		resetForm();
 		if (advanceStudent && siswaList.length > 1) {
 			const currentIndex = siswaList.findIndex(
@@ -873,7 +879,10 @@ function MurajaahPage() {
 		setCatatan,
 		loading,
 		handleSubmit,
-		onCancel: resetForm,
+		onCancel:
+			kembali === "beranda"
+				? () => navigate({ to: "/dashboard" })
+				: resetForm,
 		mushafOpen,
 		setMushafOpen,
 		setMushafMobileOpen,
