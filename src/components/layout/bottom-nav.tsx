@@ -1,18 +1,8 @@
-import {
-	BookBookmark01Icon,
-	BookOpen,
-	CalendarCheck,
-	ChartBarIncreasingIcon,
-	Document,
-	Group01Icon,
-	Home,
-	MoreHorizontalCircle01Icon,
-	SlidersHorizontal,
-	UserGroupIcon,
-} from "@hugeicons/core-free-icons";
+import { MoreHorizontalCircle01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
+import { APP_ICONS } from "@/components/app-icons";
 import {
 	Sheet,
 	SheetContent,
@@ -22,27 +12,37 @@ import {
 import { authClient } from "@/lib/auth/auth-client";
 
 const MAIN_TABS = [
-	{ to: "/dashboard", label: "Beranda", icon: Home, navId: "nav-dashboard" },
-	{ to: "/ziyadah", label: "Ziyadah", icon: BookOpen, navId: "nav-ziyadah" },
+	{
+		to: "/dashboard",
+		label: "Beranda",
+		icon: APP_ICONS.beranda,
+		navId: "nav-dashboard",
+	},
+	{
+		to: "/ziyadah",
+		label: "Ziyadah",
+		icon: APP_ICONS.ziyadah,
+		navId: "nav-ziyadah",
+	},
 	{
 		to: "/murajaah",
 		label: "Murajaah",
-		icon: ChartBarIncreasingIcon,
+		icon: APP_ICONS.murajaah,
 		navId: "nav-murajaah",
 	},
 	{
 		to: "/presensi",
 		label: "Presensi",
-		icon: CalendarCheck,
+		icon: APP_ICONS.presensi,
 		navId: "nav-presensi",
 	},
 ];
 
 const SECONDARY_ITEMS = [
-	{ to: "/laporan", label: "Laporan", icon: Document },
-	{ to: "/kitab", label: "Kitab", icon: BookBookmark01Icon },
-	{ to: "/manajemen-data", label: "Manajemen Data", icon: Group01Icon },
-	{ to: "/pengaturan", label: "Pengaturan", icon: SlidersHorizontal },
+	{ to: "/laporan", label: "Laporan", icon: APP_ICONS.laporan },
+	{ to: "/kitab", label: "Kitab", icon: APP_ICONS.kitab },
+	{ to: "/manajemen-data", label: "Manajemen Data", icon: APP_ICONS.siswa },
+	{ to: "/pengaturan", label: "Pengaturan", icon: APP_ICONS.pengaturan },
 ];
 
 export function BottomNav() {
@@ -113,7 +113,7 @@ export function BottomNav() {
 						</SheetTitle>
 					</SheetHeader>
 					<div className="ios-list mx-4 mb-6 mt-1">
-						{[...SECONDARY_ITEMS, ...(isAdmin ? [{ to: "/admin", label: "Admin", icon: UserGroupIcon }] : [])].map(
+						{[...SECONDARY_ITEMS, ...(isAdmin ? [{ to: "/admin", label: "Admin", icon: APP_ICONS.admin }] : [])].map(
 							(item) => {
 								const active = isActive(item.to);
 								return (

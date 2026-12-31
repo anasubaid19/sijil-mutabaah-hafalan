@@ -1,8 +1,8 @@
-import { CalendarCheck } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { APP_ICONS } from "@/components/app-icons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LoadError } from "@/components/load-error";
 import { PageHeader } from "@/components/layout/page-header";
@@ -337,7 +337,7 @@ function PresensiPage() {
 			) : (
 				<div className="flex flex-col items-center gap-3 py-12 text-center">
 					<HugeiconsIcon
-						icon={CalendarCheck}
+						icon={APP_ICONS.presensi}
 						className="size-8 text-muted-foreground/40"
 						strokeWidth={1.5}
 						aria-hidden

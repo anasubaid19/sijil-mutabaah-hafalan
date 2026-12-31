@@ -1,12 +1,8 @@
-import {
-	BookOpen,
-	CalendarCheck,
-	History,
-	Repeat,
-} from "@hugeicons/core-free-icons";
+import { History } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { APP_ICONS } from "@/components/app-icons";
 import { HafalanMap } from "@/components/hafalan-map";
 import { Button } from "@/components/ui/button";
 import { calcProgress, formatAmount } from "@/lib/progress";
@@ -251,7 +247,7 @@ function ParentDashboard() {
 											<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
 												<HugeiconsIcon
 													icon={
-														lastSetoran.type === "Ziyadah" ? BookOpen : Repeat
+														lastSetoran.type === "Ziyadah" ? APP_ICONS.ziyadah : APP_ICONS.murajaah
 													}
 													className="size-5"
 												/>
@@ -280,7 +276,7 @@ function ParentDashboard() {
 									<div className="flex flex-col items-center gap-2.5 py-10 text-center">
 										<div className="flex size-16 items-center justify-center rounded-full bg-muted">
 											<HugeiconsIcon
-												icon={BookOpen}
+												icon={APP_ICONS.ziyadah}
 												className="size-7 text-muted-foreground"
 											/>
 										</div>
@@ -299,7 +295,7 @@ function ParentDashboard() {
 							<div className="grid grid-cols-3 gap-2 sm:gap-3">
 								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={BookOpen} className="hidden size-5 sm:block" aria-hidden />
+										<HugeiconsIcon icon={APP_ICONS.ziyadah} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Total Setoran</span>
 									</div>
 									<p
@@ -316,7 +312,7 @@ function ParentDashboard() {
 								</div>
 								<div className={`${cardClass} p-3 sm:p-5`}>
 									<div className="flex items-center gap-2 text-muted-foreground">
-										<HugeiconsIcon icon={CalendarCheck} className="hidden size-5 sm:block" aria-hidden />
+										<HugeiconsIcon icon={APP_ICONS.presensi} className="hidden size-5 sm:block" aria-hidden />
 										<span className="text-xs font-medium">Kehadiran</span>
 									</div>
 									<p
@@ -366,7 +362,7 @@ function ParentDashboard() {
 																<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background">
 																	<HugeiconsIcon
 																		icon={
-																			s.type === "Ziyadah" ? BookOpen : Repeat
+																			s.type === "Ziyadah" ? APP_ICONS.ziyadah : APP_ICONS.murajaah
 																		}
 																		className="size-4"
 																	/>

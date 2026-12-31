@@ -1,16 +1,6 @@
-import {
-	BookBookmark01Icon,
-	BookOpen,
-	CalendarCheck,
-	ChartBarIncreasingIcon,
-	Document,
-	Group01Icon,
-	Home,
-	SlidersHorizontal,
-	UserGroupIcon,
-} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { APP_ICONS } from "@/components/app-icons";
 import { ToggleTheme } from "@/components/toggle-theme";
 import {
 	Sidebar,
@@ -28,39 +18,54 @@ import {
 import { authClient } from "@/lib/auth/auth-client";
 
 const NAV_ITEMS = [
-	{ to: "/dashboard", label: "Beranda", icon: Home, navId: "nav-dashboard" },
-	{ to: "/ziyadah", label: "Ziyadah", icon: BookOpen, navId: "nav-ziyadah" },
+	{
+		to: "/dashboard",
+		label: "Beranda",
+		icon: APP_ICONS.beranda,
+		navId: "nav-dashboard",
+	},
+	{
+		to: "/ziyadah",
+		label: "Ziyadah",
+		icon: APP_ICONS.ziyadah,
+		navId: "nav-ziyadah",
+	},
 	{
 		to: "/murajaah",
 		label: "Murajaah",
-		icon: ChartBarIncreasingIcon,
+		icon: APP_ICONS.murajaah,
 		navId: "nav-murajaah",
 	},
 	{
 		to: "/presensi",
 		label: "Presensi",
-		icon: CalendarCheck,
+		icon: APP_ICONS.presensi,
 		navId: "nav-presensi",
 	},
 ];
 const NAV_SECONDARY = [
-	{ to: "/laporan", label: "Laporan", icon: Document, navId: "nav-laporan" },
+	{
+		to: "/laporan",
+		label: "Laporan",
+		icon: APP_ICONS.laporan,
+		navId: "nav-laporan",
+	},
 	{
 		to: "/kitab",
 		label: "Kitab",
-		icon: BookBookmark01Icon,
+		icon: APP_ICONS.kitab,
 		navId: "nav-kitab",
 	},
 	{
 		to: "/manajemen-data",
 		label: "Manajemen Data",
-		icon: Group01Icon,
+		icon: APP_ICONS.siswa,
 		navId: "nav-manajemen",
 	},
 	{
 		to: "/pengaturan",
 		label: "Pengaturan",
-		icon: SlidersHorizontal,
+		icon: APP_ICONS.pengaturan,
 		navId: "nav-pengaturan",
 	},
 ];
@@ -143,7 +148,7 @@ export function AppSidebar() {
 											tooltip="Admin"
 											className="relative"
 										>
-											<HugeiconsIcon icon={UserGroupIcon} strokeWidth={1.8} />
+											<HugeiconsIcon icon={APP_ICONS.admin} strokeWidth={1.8} />
 											<span>Admin</span>
 										</SidebarMenuButton>
 									</SidebarMenuItem>

@@ -1,7 +1,7 @@
-import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { APP_ICONS } from "@/components/app-icons";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
 import type { ListFilter } from "@/components/dashboard/filter-chips";
@@ -131,7 +131,7 @@ function Dashboard({ data, today, marks, ...dashboard }: Props) {
 						onClick={() => setMushafOpen(!mushafOpen)}
 						className="max-md:size-11 max-md:rounded-xl max-md:p-0"
 					>
-						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
+						<HugeiconsIcon icon={APP_ICONS.mushaf} className="size-5" />
 						<span className="max-md:hidden">
 							{mushafOpen ? "Tutup Mushaf" : "Buka Mushaf"}
 						</span>

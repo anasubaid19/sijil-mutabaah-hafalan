@@ -1,8 +1,8 @@
-import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { APP_ICONS } from "@/components/app-icons";
 import { GradeSelector } from "@/components/grade-selector";
 import { PageHeader } from "@/components/layout/page-header";
 import { MushafPanel } from "@/components/mushaf-panel";
@@ -384,7 +384,7 @@ function FormBody(props: FormBodyProps) {
 							: props.setMushafMobileOpen(true)
 					}
 				>
-					<HugeiconsIcon icon={BookOpen01Icon} className="w-4 h-4 mr-1.5" />
+					<HugeiconsIcon icon={APP_ICONS.mushaf} className="w-4 h-4 mr-1.5" />
 					{props.mushafOpen ? "Tutup Mushaf" : "Buka Mushaf"}
 				</Button>
 				<Button

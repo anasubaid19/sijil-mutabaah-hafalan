@@ -1,15 +1,11 @@
-import {
-	BookOpen,
-	CalendarCheck,
-	Clock,
-	Group01Icon,
-} from "@hugeicons/core-free-icons";
+import { TeacherIcon, UserGroup02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/start-server-core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { APP_ICONS } from "@/components/app-icons";
 import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
@@ -231,25 +227,25 @@ function AdminPage() {
 				<>
 					<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Total Pengguna"
 							value={stats.totalUsers}
 							color="text-primary"
 						/>
 						<StatCard
-							icon={BookOpen}
+							icon={TeacherIcon}
 							label="Total Musyrif"
 							value={stats.totalMusyrif}
 							color="text-system-blue"
 						/>
 						<StatCard
-							icon={CalendarCheck}
+							icon={APP_ICONS.siswa}
 							label="Total Siswa"
 							value={stats.totalSiswa}
 							color="text-system-green"
 						/>
 						<StatCard
-							icon={Clock}
+							icon={APP_ICONS.ziyadah}
 							label="Total Setoran"
 							value={stats.totalSetoran}
 							color="text-system-orange"
@@ -258,25 +254,25 @@ function AdminPage() {
 
 					<div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Online Sekarang"
 							value={stats.onlineNow}
 							color="text-system-green"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 24 Jam"
 							value={stats.active24h}
 							color="text-primary"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 7 Hari"
 							value={stats.active7d}
 							color="text-system-blue"
 						/>
 						<StatCard
-							icon={Group01Icon}
+							icon={UserGroup02Icon}
 							label="Aktif 30 Hari"
 							value={stats.active30d}
 							color="text-system-orange"

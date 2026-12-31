@@ -1,9 +1,9 @@
 "use client";
 
-import { Dark, Day } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
 import React from "react";
+import { APP_ICONS } from "@/components/app-icons";
 import { Button } from "@/components/ui/button";
 
 export function ToggleTheme() {
@@ -29,7 +29,7 @@ export function ToggleTheme() {
 			aria-label={isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
 		>
 			<HugeiconsIcon
-				icon={isDark ? Day : Dark}
+				icon={isDark ? APP_ICONS.temaTerang : APP_ICONS.temaGelap}
 				className="size-4 transition-transform duration-300 rotate-0"
 				strokeWidth={1.8}
 				aria-hidden
