@@ -36,7 +36,7 @@ export function SetoranChart({ week, month, today }: Props) {
 			: `Setoran ${format(today, { month: "long" })}`;
 
 	return (
-		<section aria-label={title} className="rounded-2xl bg-card p-5">
+		<section aria-label={title} className="rounded-lg bg-card p-4 md:p-5">
 			<div className="flex items-start justify-between gap-3">
 				<div className="min-w-0">
 					<h2 className="text-base font-semibold">{title}</h2>
@@ -135,27 +135,30 @@ export function SetoranChart({ week, month, today }: Props) {
 				</div>
 			</div>
 
-			<table className="sr-only">
-				<caption>{title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Tanggal</th>
-						<th scope="col">Ziyadah</th>
-						<th scope="col">Murajaah</th>
-					</tr>
-				</thead>
-				<tbody>
-					{days.map((day) => (
-						<tr key={day.date}>
-							<th scope="row">
-								{format(day.date, { day: "numeric", month: "long" })}
-							</th>
-							<td>{day.ziyadah}</td>
-							<td>{day.murajaah}</td>
+			{/* Safari still paints the caption of a table that is itself sr-only. */}
+			<div className="sr-only">
+				<table>
+					<caption>{title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Tanggal</th>
+							<th scope="col">Ziyadah</th>
+							<th scope="col">Murajaah</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{days.map((day) => (
+							<tr key={day.date}>
+								<th scope="row">
+									{format(day.date, { day: "numeric", month: "long" })}
+								</th>
+								<td>{day.ziyadah}</td>
+								<td>{day.murajaah}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</section>
 	);
 }

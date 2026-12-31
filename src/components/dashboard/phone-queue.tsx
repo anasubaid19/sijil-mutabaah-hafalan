@@ -47,7 +47,7 @@ export function PhoneQueue(props: DashboardViewProps) {
 	return (
 		<div className="space-y-4">
 			<section className="space-y-2.5">
-				<div className="rounded-2xl bg-card p-4">
+				<div className="rounded-lg bg-card p-4">
 					<h2 className="mb-2.5 text-lg leading-6 font-bold tracking-tight">
 						{sessionHeadline(counts)}
 					</h2>
@@ -62,7 +62,7 @@ export function PhoneQueue(props: DashboardViewProps) {
 						props.onFilter(next);
 					}}
 				/>
-				<div className="overflow-hidden rounded-2xl bg-card">
+				<div className="overflow-hidden rounded-lg bg-card">
 					{rows.length === 0 ? (
 						<div className="px-4 py-9 text-center">
 							<p className="font-semibold">{EMPTY[filter][0]}</p>
@@ -173,7 +173,7 @@ function StudentRow({
 			) : (
 				<span
 					className={cn(
-						"grid h-11 w-[4.5rem] shrink-0 place-items-center rounded-xl text-[0.9375rem] font-semibold",
+						"grid h-11 w-[4.5rem] shrink-0 place-items-center rounded-lg text-[0.9375rem] font-semibold",
 						isNext
 							? "bg-primary text-primary-foreground"
 							: "bg-dash-tint text-dash-tint-ink",

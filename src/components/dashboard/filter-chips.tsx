@@ -41,7 +41,7 @@ export function FilterChips({ value, counts, short, onChange }: Props) {
 						aria-label={`${filter.label}, ${filter.id === "semua" ? total : counts[filter.id]} siswa`}
 						onClick={() => onChange(filter.id)}
 						className={cn(
-							"flex shrink-0 items-center whitespace-nowrap rounded-full tabular-nums transition-colors duration-(--duration-micro) focus-visible:outline-2 focus-visible:outline-primary",
+							"flex shrink-0 items-center whitespace-nowrap rounded-lg tabular-nums transition-colors duration-(--duration-micro) focus-visible:outline-2 focus-visible:outline-primary",
 							short
 								? "h-11 gap-1 px-2 text-[0.8125rem]"
 								: "h-10 gap-2 px-3.5 text-sm pointer-coarse:h-11",

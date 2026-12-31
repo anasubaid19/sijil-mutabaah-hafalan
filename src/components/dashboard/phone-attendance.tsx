@@ -46,7 +46,7 @@ export function PhoneAttendance({
 				</div>
 			</div>
 
-			<ul className="rounded-2xl bg-card">
+			<ul className="rounded-lg bg-card">
 				{students.map((student) => (
 					<li
 						key={student.id}
@@ -71,7 +71,7 @@ export function PhoneAttendance({
 					type="button"
 					onClick={isComplete ? onStartSetoran : onMarkRest}
 					disabled={isSavingAll}
-					className="h-12 w-full rounded-[0.875rem] bg-primary text-base font-semibold tabular-nums text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 disabled:opacity-60"
+					className="h-12 w-full rounded-lg bg-primary text-base font-semibold tabular-nums text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 disabled:opacity-60"
 				>
 					{isSavingAll
 						? "Menyimpan..."

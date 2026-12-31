@@ -13,7 +13,7 @@ type Props = {
 export function RecentCard({ records, students, onShowAll }: Props) {
 	const names = new Map(students.map((s) => [s.id, s.nama]));
 	return (
-		<section aria-labelledby="recent-heading" className="rounded-2xl bg-card p-5">
+		<section aria-labelledby="recent-heading" className="rounded-lg bg-card p-5">
 			<div className="flex items-baseline justify-between gap-3">
 				<h2 id="recent-heading" className="text-base font-semibold">
 					Baru saja setor

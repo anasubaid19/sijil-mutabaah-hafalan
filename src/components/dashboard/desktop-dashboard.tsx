@@ -10,7 +10,7 @@ export function DesktopDashboard(props: DashboardViewProps) {
 	const { data, today, counts, unmarked, isSavingAll, students } = props;
 	return (
 		<div className="@container/page space-y-5">
-			<section className="rounded-2xl bg-card p-5">
+			<section className="rounded-lg bg-card p-5">
 				<div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
 					<div>
 						<h2 className="text-[1.625rem] leading-8 font-bold tracking-tight">
@@ -32,6 +32,7 @@ export function DesktopDashboard(props: DashboardViewProps) {
 						{unmarked > 0 && (
 							<Button
 								variant="outline"
+								className="rounded-lg"
 								onClick={props.onMarkRest}
 								disabled={isSavingAll}
 							>

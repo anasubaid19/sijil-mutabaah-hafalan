@@ -27,7 +27,7 @@ export function ProgressCard({ students }: { students: DashboardStudent[] }) {
 	return (
 		<section
 			aria-labelledby="progress-heading"
-			className="rounded-2xl bg-card p-5"
+			className="rounded-lg bg-card p-4 md:p-5"
 		>
 			<div className="flex items-baseline justify-between gap-3">
 				<h2 id="progress-heading" className="text-base font-semibold">

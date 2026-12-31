@@ -17,7 +17,7 @@ import { ProgressBar, progressLabel } from "./progress-card";
 import { formSearch, ziyadahHint } from "./record-links";
 
 const ACTION =
-	"flex min-h-16 items-center justify-between gap-3 rounded-[0.875rem] px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80";
+	"flex min-h-16 items-center justify-between gap-3 rounded-lg px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80";
 
 function lastSummary({ last }: DashboardStudent): string {
 	if (!last) return "Belum pernah setor";
@@ -49,7 +49,7 @@ export function StudentSheet({
 				<SheetContent
 					side="bottom"
 					showCloseButton={false}
-					className="max-h-[90dvh] gap-5 overflow-y-auto bg-card px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+					className="max-h-[90dvh] data-[side=bottom]:rounded-t-lg gap-5 overflow-y-auto bg-card px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]"
 				>
 					<div className="flex items-start justify-between gap-2">
 						<div className="min-w-0">
@@ -62,7 +62,7 @@ export function StudentSheet({
 						</div>
 						<SheetClose
 							aria-label="Tutup"
-							className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-dash-muted focus-visible:outline-2 focus-visible:outline-primary"
+							className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-dash-muted focus-visible:outline-2 focus-visible:outline-primary"
 						>
 							<HugeiconsIcon icon={Cancel01Icon} className="size-5" />
 						</SheetClose>

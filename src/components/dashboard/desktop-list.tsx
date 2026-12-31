@@ -34,7 +34,7 @@ const ACTION =
 	"grid h-9 flex-auto place-items-center rounded-lg px-2.5 text-[0.8125rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 pointer-coarse:h-11";
 
 const ICON_BUTTON =
-	"grid size-10 shrink-0 place-items-center rounded-full text-dash-muted transition-colors hover:bg-dash-segment hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:size-11";
+	"grid size-10 shrink-0 place-items-center rounded-lg text-dash-muted transition-colors hover:bg-dash-segment hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:size-11";
 
 const EMPTY = {
 	menunggu: "Tidak ada yang menunggu setor hari ini.",
@@ -58,7 +58,7 @@ export function DesktopList(props: DashboardViewProps) {
 	return (
 		<section
 			aria-label="Daftar siswa"
-			className="@container/list min-w-0 rounded-2xl bg-card px-5 pb-2"
+			className="@container/list min-w-0 rounded-lg bg-card px-5 pb-2"
 		>
 			<div className="-mx-2 flex min-h-[4.5rem] items-center justify-between gap-2 py-3">
 				{query === null ? (
@@ -75,7 +75,7 @@ export function DesktopList(props: DashboardViewProps) {
 						onKeyDown={(e) => {
 							if (e.key === "Escape") setQuery(null);
 						}}
-						className="h-10 min-w-0 flex-1 rounded-full bg-dash-segment px-4 text-sm outline-none placeholder:text-dash-muted focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-11"
+						className="h-10 min-w-0 flex-1 rounded-lg bg-dash-segment px-4 text-sm outline-none placeholder:text-dash-muted focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-11"
 					/>
 				)}
 				<div className="flex shrink-0">

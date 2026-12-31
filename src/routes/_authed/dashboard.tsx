@@ -129,7 +129,7 @@ function Dashboard({ data, today, marks, ...dashboard }: Props) {
 						aria-expanded={mushafOpen}
 						aria-label={mushafOpen ? "Tutup Mushaf" : "Buka Mushaf"}
 						onClick={() => setMushafOpen(!mushafOpen)}
-						className="max-md:size-11 max-md:rounded-xl max-md:p-0"
+						className="rounded-lg max-md:size-11 max-md:p-0"
 					>
 						<HugeiconsIcon icon={APP_ICONS.mushaf} className="size-5" />
 						<span className="max-md:hidden">

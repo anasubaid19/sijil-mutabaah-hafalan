@@ -51,7 +51,7 @@ export function GettingStarted({ hasStudents, hasAttendanceToday, hasSetoran }: 
 	return (
 		<section
 			aria-labelledby="getting-started-heading"
-			className="rounded-2xl bg-card p-5 shadow-[var(--shadow-surface)] sm:p-6"
+			className="rounded-lg bg-card p-5 shadow-[var(--shadow-surface)] sm:p-6"
 		>
 			<div className="flex items-baseline justify-between gap-3">
 				<h2 id="getting-started-heading" className="text-lg font-semibold">
@@ -72,7 +72,7 @@ export function GettingStarted({ hasStudents, hasAttendanceToday, hasSetoran }: 
 						<li
 							key={step.title}
 							className={cn(
-								"flex items-center gap-3 rounded-xl px-3 py-3",
+								"flex items-center gap-3 rounded-lg px-3 py-3",
 								isNext && "bg-primary/[0.06] ring-1 ring-primary/15",
 							)}
 						>
